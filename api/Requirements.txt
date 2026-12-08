@@ -1,0 +1,7 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.32,<1.0
+strawberry-graphql[fastapi]>=0.240,<0.300
+graphql-core>=3.2,<3.3
+SQLAlchemy[asyncio]>=2.0,<2.1
+asyncmy>=0.2,<0.3
+python-dotenv>=1.0,<2.0

@@ -61,6 +61,7 @@ Available at `/admin`, built with **Filament**:
 | Layer | Technology |
 |---|---|
 | **Backend** | PHP 8.2+ (Docker uses 8.3), Laravel 12 |
+| **API** | Python 3.12, FastAPI, Strawberry GraphQL (read-only, GraphiQL at `/graphql`) |
 | **Admin panel** | Filament 3.3, Shield, Logger, Themes, Edit Profile, Overlook |
 | **Frontend** | Blade, Tailwind CSS 3, Alpine.js, Lucide icons, Vite 6 |
 | **Database** | MariaDB (also used for sessions, cache and queue) |
@@ -78,6 +79,7 @@ Genesys-2026/
 ├── 🌐 nginx/                      Nginx Dockerfile + local SSL cert
 ├── 🗄️ db/conf.d/my.cnf            MariaDB config
 ├── 📄 docs/                       PRD, BRD, capstone report (PDF)
+├── 🐍 api/                        FastAPI + Strawberry GraphQL service
 └── 📦 src/                        Laravel application
     ├── app/
     │   ├── Console/Commands/      project:init · project:cache · genesys:sync-card-pool
@@ -132,6 +134,19 @@ php artisan serve
 ```
 
 Open **http://127.0.0.1:8000** · Admin panel at **/admin**
+
+### 🔌 GraphQL API
+
+The public read API runs as a separate FastAPI service in [`api/`](api/README.md).
+It reads the same database and replaces the former Laravel JSON API.
+
+```bash
+docker compose up -d --build api nginx
+```
+
+- GraphiQL playground: `https://genesys.test/graphql` (or `http://127.0.0.1:8000/graphql` when running the service directly)
+- Health check: `http://127.0.0.1:8000/health`
+- Schema and example queries: [`api/README.md`](api/README.md)
 
 > [!TIP]
 > `MAIL_MAILER=log` is the default, so login OTP codes are written to `storage/logs/laravel.log` instead of being emailed. Check the log to find your code.
