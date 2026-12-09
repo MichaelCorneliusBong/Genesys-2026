@@ -6,13 +6,13 @@
 
     {{-- Header --}}
     <div class="mb-10 border-l-4 border-red-600 pl-4">
-        <span class="text-xs font-black text-red-500 uppercase tracking-widest block mb-2">
+        <span class="text-xs font-black text-red-600 dark:text-red-500 uppercase tracking-widest block mb-2">
             Deck Database
         </span>
-        <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight">
+        <h1 class="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white tracking-tight">
             Browse Archetypes
         </h1>
-        <p class="mt-4 max-w-3xl text-base text-zinc-300 leading-relaxed text-justify">
+        <p class="mt-4 max-w-3xl text-base text-zinc-700 dark:text-zinc-300 leading-relaxed text-justify">
             Explore every supported archetype in the Genesys Format.
             Each archetype contains tournament-ready deck variants,
             player submissions, and optimized deck builds.
@@ -23,16 +23,16 @@
     <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         @foreach($archetypes as $archetype)
             <a href="{{ route('decks.list', $archetype->slug) }}" class="group block h-full">
-                <div class="flex flex-col h-full overflow-hidden rounded-md border border-zinc-800 bg-zinc-900/50 transition-all duration-200 hover:border-zinc-500 hover:bg-zinc-800 shadow-md">
+                <div class="flex flex-col h-full overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 transition-all duration-200 hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 shadow-md">
                     
                     {{-- Thumbnail --}}
-                    <div class="relative overflow-hidden border-b border-zinc-800">
+                    <div class="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
                         @if($archetype->thumbnail)
                             <img src="{{ asset('storage/'.$archetype->thumbnail) }}" 
                                  class="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-105">
                         @else
-                            <div class="flex h-48 w-full items-center justify-center bg-zinc-950">
-                                <span class="text-zinc-600 font-bold uppercase tracking-widest text-xs">No Image</span>
+                            <div class="flex h-48 w-full items-center justify-center bg-zinc-50 dark:bg-zinc-950">
+                                <span class="text-zinc-500 dark:text-zinc-600 font-bold uppercase tracking-widest text-xs">No Image</span>
                             </div>
                         @endif
 
@@ -47,14 +47,14 @@
 
                     {{-- Content --}}
                     <div class="p-5 flex flex-col flex-grow">
-                        <h2 class="text-xl font-bold text-white transition-colors group-hover:text-red-400">
+                        <h2 class="text-xl font-bold text-zinc-900 dark:text-white transition-colors group-hover:text-red-600 dark:group-hover:text-red-400">
                             {{ $archetype->name }}
                         </h2>
-                        <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-400 flex-grow">
+                        <p class="mt-3 line-clamp-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 flex-grow">
                             {{ $archetype->description }}
                         </p>
-                        <div class="mt-6 flex items-center justify-between border-t border-zinc-800 pt-4">
-                            <span class="text-xs font-bold text-red-500 uppercase tracking-widest flex items-center gap-1 group-hover:text-red-400 transition-colors">
+                        <div class="mt-6 flex items-center justify-between border-t border-zinc-200 dark:border-zinc-800 pt-4">
+                            <span class="text-xs font-bold text-red-600 dark:text-red-500 uppercase tracking-widest flex items-center gap-1 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
                                 View Variants 
                                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
                             </span>
