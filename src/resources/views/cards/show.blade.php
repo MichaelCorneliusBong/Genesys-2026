@@ -146,6 +146,56 @@
             </div>
             @endif
 
+            {{-- Used in Decks --}}
+            <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 sm:p-8 shadow-md">
+
+                <div class="flex items-center justify-between gap-3 mb-6 border-l-4 border-red-600 pl-3">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-red-600 dark:text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.68-8.09l-.799-1.64a2.25 2.25 0 00-2.03-1.27h-2.48a2.25 2.25 0 00-2.03 1.27l-.8 1.64m15.75 0H2.25m19.5 0V18a2.25 2.25 0 01-2.25 2.25H4.5A2.25 2.25 0 012.25 18v-5.25m19.5 0h.75a.75.75 0 01.75.75v5.25a2.25 2.25 0 01-2.25 2.25h-.75"/></svg>
+                        <h2 class="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-widest">
+                            Used in Decks
+                        </h2>
+                    </div>
+                    <span class="rounded-sm border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-2.5 py-1 text-[10px] font-black text-zinc-700 dark:text-zinc-300 uppercase tracking-widest">
+                        {{ $card->decks->count() }} decks
+                    </span>
+                </div>
+
+                @if($card->decks->isEmpty())
+
+                    <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                        This card is not used in any tournament deck yet.
+                    </p>
+
+                @else
+
+                    <ul class="divide-y divide-zinc-200 dark:divide-zinc-800">
+                        @foreach($card->decks->sortBy('name') as $deck)
+                            <li>
+                                <a href="{{ route('decks.show', $deck) }}" class="flex items-center justify-between gap-4 py-3 group">
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-bold text-zinc-900 dark:text-white truncate group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors">
+                                            {{ $deck->name }}
+                                        </p>
+                                        <p class="text-[10px] font-black uppercase tracking-widest text-zinc-500 truncate">
+                                            {{ $deck->archetype?->name }}
+                                            <span class="text-zinc-400 dark:text-zinc-600">/</span>
+                                            {{ $deck->pivot->card_role }}
+                                        </p>
+                                    </div>
+                                    <span class="shrink-0 rounded-sm border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-2 py-1 text-[10px] font-black text-zinc-700 dark:text-zinc-300">
+                                        {{ $deck->pivot->quantity }}x
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+
+                @endif
+
+            </div>
+
+
         </div>
 
     </div>

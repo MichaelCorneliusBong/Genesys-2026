@@ -209,6 +209,20 @@ Route::post('/verify-otp',
 
 Route::get('/cards/search', function (Illuminate\Http\Request $request) {
 
+    $typeOrder = [
+        'Normal Monster',
+        'Ritual Monster',
+        'Effect Monster',
+        'Tuner Monster',
+        'Fusion Monster',
+        'Synchro Monster',
+        'XYZ Monster',
+        'Pendulum Effect Monster',
+        'Link Monster',
+        'Spell Card',
+        'Trap Card',
+    ];
+
     $query = Card::query();
 
     if ($request->filled('q')) {
@@ -221,27 +235,107 @@ Route::get('/cards/search', function (Illuminate\Http\Request $request) {
 
     }
 
+    if ($request->filled('type')) {
+
+        $query->where('type', $request->type);
+
+    }
+
+    if ($request->filled('attribute')) {
+
+        $query->where('attribute', $request->attribute);
+
+    }
+
+    if ($request->filled('level')) {
+
+        $query->whereRaw(
+            'CAST(JSON_EXTRACT(raw_data, "$.level") AS UNSIGNED) = ?',
+            [(int) $request->level]
+        );
+
+    }
+
+    if ($request->filled('gp_min')) {
+
+        $query->where(
+            'genesys_points',
+            '>=',
+            (int) $request->gp_min
+        );
+
+    }
+
+    if ($request->filled('gp_max')) {
+
+        $query->where(
+            'genesys_points',
+            '<=',
+            (int) $request->gp_max
+        );
+
+    }
+
+    switch ($request->input('sort')) {
+
+        case 'name_asc':
+            $query->orderBy('name');
+            break;
+
+        case 'name_desc':
+            $query->orderByDesc('name');
+            break;
+
+        case 'gp_desc':
+            $query->orderByDesc('genesys_points')
+                ->orderBy('name');
+            break;
+
+        case 'gp_asc':
+            $query->orderBy('genesys_points')
+                ->orderBy('name');
+            break;
+
+        default:
+            $query->orderByRaw(
+                'FIELD(type, ' . implode(',', array_fill(0, count($typeOrder), '?')) . ')',
+                $typeOrder
+            )->orderBy('name');
+    }
+
     $cards = $query
-    ->orderByRaw("
-        FIELD(
-            type,
-            'Normal Monster',
-            'Effect Monster',
-            'Tuner Monster',
-            'Fusion Monster',
-            'Synchro Monster',
-            'XYZ Monster',
-            'Link Monster',
-            'Spell Card',
-            'Trap Card'
-        )
-    ")
-    ->orderBy('name')
-    ->paginate(30);
+        ->paginate(30)
+        ->withQueryString();
+
+    $types = Card::query()
+        ->select('type')
+        ->whereNotNull('type')
+        ->distinct()
+        ->pluck('type')
+        ->sortBy(fn ($type) => array_search($type, $typeOrder, true) === false
+            ? PHP_INT_MAX
+            : array_search($type, $typeOrder, true))
+        ->values();
+
+    $attributes = Card::query()
+        ->select('attribute')
+        ->whereNotNull('attribute')
+        ->distinct()
+        ->orderBy('attribute')
+        ->pluck('attribute');
+
+    $levels = Card::query()
+        ->selectRaw('DISTINCT CAST(JSON_EXTRACT(raw_data, "$.level") AS UNSIGNED) AS lvl')
+        ->pluck('lvl')
+        ->filter(fn ($level) => (int) $level > 0 && (int) $level <= 12)
+        ->map(fn ($level) => (int) $level)
+        ->unique()
+        ->sort()
+        ->values();
 
     return view(
         'cards.search',
-        compact('cards')
+        compact('cards', 'types', 'attributes', 'levels')
     );
 
 })->name('cards.search');
