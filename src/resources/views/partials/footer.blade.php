@@ -30,6 +30,7 @@
                     <span class="text-zinc-900 dark:text-white font-black uppercase tracking-widest border-b border-zinc-300 dark:border-zinc-700 pb-1 mb-1">Community</span>
                     <a href="{{ route('articles.index') }}" class="text-zinc-900 dark:text-white hover:text-red-600 dark:hover:text-red-400 transition font-medium">Articles</a>
                     <a href="{{ route('guides.index') }}" class="text-zinc-900 dark:text-white hover:text-red-600 dark:hover:text-red-400 transition font-medium">Guides</a>
+                    <a href="{{ route('downloads.index') }}" class="text-zinc-900 dark:text-white hover:text-red-600 dark:hover:text-red-400 transition font-medium">Download</a>
                 </div>
             </div>
         </div>

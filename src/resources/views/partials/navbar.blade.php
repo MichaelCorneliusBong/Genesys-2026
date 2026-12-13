@@ -26,6 +26,7 @@
                         ['Articles','articles.index'],
                         ['Tier Lists','tierlists.index'],
                         ['Cards','cards.search'],
+                        ['Download','downloads.index'],
                     ];
                 @endphp
 

@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Models\TierList;
 use App\Models\Bookmark;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
 use Illuminate\Support\Facades\Mail;
@@ -101,6 +102,13 @@ Route::get('/tier-lists/{tierList}', function (TierList $tierList) {
     );
 
 })->name('tierlists.show');
+
+Route::get('/downloads', [DownloadController::class, 'index'])
+    ->name('downloads.index');
+
+Route::post('/downloads/{release}/track', [DownloadController::class, 'track'])
+    ->middleware('throttle:60,1')
+    ->name('downloads.track');
 
 Route::middleware('guest')->group(function () {
 
