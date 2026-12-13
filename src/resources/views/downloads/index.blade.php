@@ -6,21 +6,16 @@
     $heroVersion = $latest?->version ? 'v' . $latest->version : null;
 @endphp
 
-{{-- ============================================================
-| HERO
-============================================================ --}}
 <div class="bg-zinc-50 dark:bg-zinc-950">
 
 <section class="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-900">
 
-    {{-- Grid background, matched to the homepage --}}
     <div class="absolute inset-0 bg-[linear-gradient(to_right,#a1a1aa_1px,transparent_1px),linear-gradient(to_bottom,#a1a1aa_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_40%,transparent_100%)] opacity-40 dark:opacity-30"></div>
 
     <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24">
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
-            {{-- Copy --}}
             <div class="lg:col-span-7">
 
                 <div class="inline-flex items-center border border-red-500/30 bg-red-50 dark:bg-red-950/30 px-3 py-1 mb-6">
@@ -39,7 +34,6 @@
                     The Android app carries the full Genesys reference and stays in sync with your account.
                 </p>
 
-                {{-- Primary action --}}
                 <div class="mt-10 flex flex-col sm:flex-row gap-3">
 
                     @if($latest && $latest->download_url)
@@ -76,7 +70,6 @@
                 </p>
             </div>
 
-            {{-- Phone mockup --}}
             <div class="lg:col-span-5">
                 <div class="relative mx-auto w-[16rem] sm:w-[17rem]">
 
@@ -84,12 +77,10 @@
 
                     <div class="relative rounded-[2.5rem] border-[10px] border-zinc-900 dark:border-zinc-800 bg-zinc-900 dark:bg-zinc-800 shadow-2xl">
 
-                        {{-- Notch --}}
                         <div class="absolute left-1/2 top-2 h-1.5 w-16 -translate-x-1/2 rounded-full bg-zinc-700 dark:bg-zinc-950"></div>
 
                         <div class="overflow-hidden rounded-[1.6rem] bg-white dark:bg-zinc-900">
 
-                            {{-- App bar --}}
                             <div class="flex items-center gap-2 border-b border-zinc-200 dark:border-zinc-800 px-4 pb-3 pt-6">
                                 <div class="flex h-7 w-7 items-center justify-center bg-transparent text-red-600">
                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-2.25-1.313M21 7.5v2.25m0-2.25-2.25 1.313M3 7.5l2.25-1.313M3 7.5l2.25 1.313M3 7.5v2.25m9 3 2.25-1.313M12 12.75l-2.25-1.313M12 12.75V15m0 6.75 2.25-1.313M12 21.75V19.5m0 2.25-2.25-1.313m0-16.875L12 2.25l2.25 1.313M21 14.25v2.25l-2.25 1.313m-13.5 0L3 16.5v-2.25"/></svg>
@@ -100,7 +91,6 @@
                                 </div>
                             </div>
 
-                            {{-- Screen list --}}
                             <div class="space-y-2 p-3">
                                 @foreach([
                                     ['Blue-Eyes Deck', '10 pts', 'text-emerald-600'],
@@ -115,7 +105,6 @@
                                 @endforeach
                             </div>
 
-                            {{-- Bottom bar --}}
                             <div class="flex items-center justify-around border-t border-zinc-200 dark:border-zinc-800 px-3 py-2">
                                 @for($i = 0; $i < 4; $i++)
                                     <span class="h-1.5 w-6 rounded-full {{ $i === 0 ? 'bg-red-600' : 'bg-zinc-300 dark:bg-zinc-700' }}"></span>
@@ -136,9 +125,6 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6">
 
-    {{-- ============================================================
-    | APP HIGHLIGHTS
-    ============================================================ --}}
     <section class="pt-16">
 
         <div class="mb-10">
@@ -191,9 +177,6 @@
         </div>
     </section>
 
-    {{-- ============================================================
-    | LATEST BUILD
-    ============================================================ --}}
     <section id="latest" class="pt-16 scroll-mt-24">
 
         <div class="mb-6 border-l-4 border-red-600 pl-4">
@@ -294,7 +277,6 @@
 
         @else
 
-            {{-- Empty state --}}
             <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-16 text-center shadow-md">
                 <svg class="w-12 h-12 text-zinc-400 dark:text-zinc-600 mx-auto mb-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.3 8h11.4a1 1 0 011 1v7a1 1 0 01-1 1h-1v3a1 1 0 11-2 0v-3h-5.4v3a1 1 0 11-2 0v-3h-1a1 1 0 01-1-1V9a1 1 0 011-1zM5 9.5a1 1 0 00-1 1v5a1 1 0 102 0v-5a1 1 0 00-1-1zm14 0a1 1 0 00-1 1v5a1 1 0 102 0v-5a1 1 0 00-1-1z"/></svg>
                 <h2 class="text-xl font-bold text-zinc-900 dark:text-white mb-2">No APK Yet</h2>
@@ -307,9 +289,6 @@
         @endif
     </section>
 
-    {{-- ============================================================
-    | VERSION HISTORY
-    ============================================================ --}}
     @if($history->count())
 
         <section id="history" class="pt-16 scroll-mt-24">
@@ -362,9 +341,6 @@
 
     @endif
 
-    {{-- ============================================================
-    | HOW TO INSTALL
-    ============================================================ --}}
     <section class="pt-16">
 
         <div class="mb-6 border-l-4 border-red-600 pl-4">
@@ -398,9 +374,6 @@
         </div>
     </section>
 
-    {{-- ============================================================
-    | FAQ
-    ============================================================ --}}
     <section class="pt-16 pb-4" x-data="{ open: null }">
 
         <div class="mb-6 border-l-4 border-red-600 pl-4">
@@ -446,8 +419,10 @@
                          x-transition:enter="transition ease-out duration-200"
                          x-transition:enter-start="opacity-0 -translate-y-1"
                          x-transition:enter-end="opacity-100 translate-y-0"
-                         class="px-6 pb-5">
-                        <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $faq['a'] }}</p>
+                         class="px-6 pb-6">
+                        <div class="mx-auto max-w-2xl border-t border-zinc-200 dark:border-zinc-800 pt-4 text-center">
+                            <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">{{ $faq['a'] }}</p>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -458,7 +433,6 @@
 
 </div>
 
-{{-- Download counter. The APK is served by Nginx, so this call stays small. --}}
 <script>
     function trackDownload(id) {
         try {
