@@ -137,7 +137,7 @@ Open **http://127.0.0.1:8000** · Admin panel at **/admin**
 
 ### 🔌 GraphQL API
 
-The public read API runs as a separate FastAPI service in [`api/`](api/README.md).
+The public read API runs as a separate FastAPI service in [`api/`](api/).
 It reads the same database and replaces the former Laravel JSON API.
 
 ```bash
@@ -146,8 +146,7 @@ docker compose up -d --build api nginx
 
 - GraphiQL playground: `https://genesys.test/graphql` (or `http://127.0.0.1:8000/graphql` when running the service directly)
 - Health check: `http://127.0.0.1:8000/health`
-- Schema and example queries: [`api/README.md`](api/README.md)
-- Migrating an existing production server: [`docs/DEPLOY-GRAPHQL.md`](docs/DEPLOY-GRAPHQL.md)
+- GraphQL endpoint: `/graphql` (GraphiQL)
 
 > [!TIP]
 > `MAIL_MAILER=log` is the default, so login OTP codes are written to `storage/logs/laravel.log` instead of being emailed. Check the log to find your code.
