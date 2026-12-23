@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Models\TierList;
 use App\Models\Bookmark;
 use App\Http\Controllers\AuthController;
+use App\Services\YdkDeckExporter;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuizController;
@@ -36,9 +37,25 @@ Route::get('/deck/{deck:slug}', function (Deck $deck) {
         'cards',
     ]);
 
-    return view('decks.show', compact('deck'));
+    $ydke = app(YdkDeckExporter::class)->toYdke($deck);
+
+    return view('decks.show', compact('deck', 'ydke'));
 
 })->name('decks.show');
+
+Route::get('/deck/{deck:slug}/download-ydk', function (Deck $deck, YdkDeckExporter $exporter) {
+
+    $deck->load('cards');
+
+    $content = $exporter->toYdk($deck);
+
+    return response()->streamDownload(
+        fn () => print ($content),
+        $deck->slug . '.ydk',
+        ['Content-Type' => 'text/plain']
+    );
+
+})->name('decks.ydk');
 
 Route::get('/decks/{archetype:slug}', function (Archetype $archetype) {
 

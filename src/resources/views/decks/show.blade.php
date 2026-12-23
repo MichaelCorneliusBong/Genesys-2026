@@ -45,7 +45,16 @@ $isBookmarked = auth()->check()
 
             {{-- Action Area --}}
             <div>
-                @auth
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{{ route('decks.ydk', $deck) }}" class="inline-flex items-center gap-2 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-5 py-2.5 text-sm font-bold text-zinc-900 dark:text-white transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                        Download .YDK
+                    </a>
+                    <button type="button" data-copy-ydke="{{ $ydke }}" class="inline-flex items-center gap-2 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-5 py-2.5 text-sm font-bold text-zinc-900 dark:text-white transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H6.75a9.06 9.06 0 011.5.124m7.5 10.376h3.375c.621 0 1.125-.504 1.125-1.125V11.25c0-4.46-3.243-8.161-7.5-8.876a9.06 9.06 0 00-1.5-.124H9.375c-.621 0-1.125.504-1.125 1.125v3.5m7.5 10.375H9.375a1.125 1.125 0 01-1.125-1.125v-9.25m12 6.625v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5a3.375 3.375 0 00-3.375-3.375H9.75"/></svg>
+                        <span data-copy-label>Copy YDKE</span>
+                    </button>
+                    @auth
                     <form method="POST" action="{{ route('bookmark.store', $deck) }}">
                         @csrf
                         <button class="flex items-center gap-2 rounded border px-5 py-2.5 text-sm font-bold transition-all shadow-sm 
@@ -68,6 +77,39 @@ $isBookmarked = auth()->check()
                         Login to Bookmark
                     </a>
                 @endauth
+                </div>
+
+                <script>
+                    document.querySelectorAll('[data-copy-ydke]').forEach(function (button) {
+                        button.addEventListener('click', function () {
+                            var text = button.dataset.copyYdke;
+                            var label = button.querySelector('[data-copy-label]');
+                            var original = label.textContent;
+
+                            var copied = function () {
+                                label.textContent = 'Copied!';
+                                setTimeout(function () {
+                                    label.textContent = original;
+                                }, 2000);
+                            };
+
+                            if (navigator.clipboard && window.isSecureContext) {
+                                navigator.clipboard.writeText(text).then(copied);
+                                return;
+                            }
+
+                            var area = document.createElement('textarea');
+                            area.value = text;
+                            area.style.position = 'fixed';
+                            area.style.opacity = '0';
+                            document.body.appendChild(area);
+                            area.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(area);
+                            copied();
+                        });
+                    });
+                </script>
             </div>
 
         </div>
