@@ -159,11 +159,12 @@ class YdkDeckImporter
 
         $deck = DB::transaction(function () use ($sections, $attributes, $cards, &$attached) {
             $name = trim((string) ($attributes['name'] ?? '')) ?: 'Imported Deck';
+            $slug = trim((string) ($attributes['slug'] ?? '')) ?: $name;
 
             $deck = new Deck();
             $deck->fill([
                 'name' => $name,
-                'slug' => $this->uniqueSlug($name),
+                'slug' => $this->uniqueSlug($slug),
                 'difficulty' => $attributes['difficulty'] ?? 'beginner',
                 'is_active' => (bool) ($attributes['is_active'] ?? true),
                 'description' => $attributes['description'] ?? null,

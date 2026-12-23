@@ -6,7 +6,10 @@ use App\Filament\Admin\Resources\DeckResource;
 use App\Models\Deck;
 use App\Services\YdkDeckImporter;
 use Filament\Actions;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -37,7 +40,7 @@ class ListDecks extends ListRecords
                         ->acceptedFileTypes(['.ydk', 'text/plain', 'application/octet-stream'])
                         ->helperText('Format #main, #extra, and !side with one card ID per line.'),
 
-                    ...$this->deckFields(),
+                    Grid::make(2)->schema($this->deckFields()),
                 ])
                 ->action(function (array $data, Component $livewire, YdkDeckImporter $importer) {
                     $file = $data['file'];
@@ -67,7 +70,7 @@ class ListDecks extends ListRecords
                         ->placeholder('ydke://...!...!...!')
                         ->helperText('Paste a link that starts with ydke://.'),
 
-                    ...$this->deckFields(),
+                    Grid::make(2)->schema($this->deckFields()),
                 ])
                 ->action(function (array $data, Component $livewire, YdkDeckImporter $importer) {
                     $name = trim((string) ($data['name'] ?? '')) ?: 'Imported Deck';
@@ -130,13 +133,16 @@ class ListDecks extends ListRecords
             TextInput::make('name')
                 ->label('Deck Name')
                 ->maxLength(255)
+                ->live(onBlur: true)
+                ->afterStateUpdated(fn ($state, callable $set) =>
+                    $set('slug', str($state)->slug())
+                )
                 ->helperText('Leave empty to use the file name or "Imported Deck".'),
 
-            Select::make('archetype_id')
-                ->label('Archetype')
-                ->relationship('archetype', 'name')
-                ->searchable()
-                ->required(),
+            TextInput::make('slug')
+                ->label('Slug')
+                ->maxLength(255)
+                ->helperText('Leave empty to generate from the deck name.'),
 
             Select::make('difficulty')
                 ->options([
@@ -147,9 +153,33 @@ class ListDecks extends ListRecords
                 ->default('beginner')
                 ->required(),
 
+            Select::make('archetype_id')
+                ->label('Archetype')
+                ->relationship('archetype', 'name')
+                ->searchable()
+                ->required(),
+
             Toggle::make('is_active')
                 ->label('Active')
                 ->default(true),
+
+            RichEditor::make('description')
+                ->columnSpanFull(),
+
+            TextInput::make('author')
+                ->label('Author'),
+
+            TextInput::make('source')
+                ->label('Source'),
+
+            TextInput::make('tournament_name')
+                ->label('Tournament'),
+
+            TextInput::make('placement')
+                ->label('Placement'),
+
+            DatePicker::make('event_date')
+                ->label('Event Date'),
         ];
     }
 
@@ -157,9 +187,16 @@ class ListDecks extends ListRecords
     {
         return [
             'name' => $name,
+            'slug' => $data['slug'] ?? null,
             'archetype_id' => $data['archetype_id'] ?? null,
             'difficulty' => $data['difficulty'] ?? 'beginner',
             'is_active' => $data['is_active'] ?? true,
+            'description' => $data['description'] ?? null,
+            'author' => $data['author'] ?? null,
+            'source' => $data['source'] ?? null,
+            'tournament_name' => $data['tournament_name'] ?? null,
+            'placement' => $data['placement'] ?? null,
+            'event_date' => $data['event_date'] ?? null,
         ];
     }
 
