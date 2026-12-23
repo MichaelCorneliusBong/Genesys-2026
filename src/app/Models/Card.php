@@ -115,6 +115,6 @@ class Card extends Model
 
         $requirement = array_shift($lines);
 
-        return $requirement . "\n\n" . implode("\n", $lines);
+        return $requirement . "\n" . implode("\n", $lines);
     }
 }

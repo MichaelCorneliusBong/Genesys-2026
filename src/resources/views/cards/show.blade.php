@@ -137,7 +137,7 @@
                     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-600/20 to-transparent"></div>
                     
                     <div class="p-5 sm:p-6">
-                        <p class="leading-relaxed text-zinc-700 dark:text-zinc-300 text-sm whitespace-pre-line font-medium text-justify">
+                        <p class="leading-relaxed text-zinc-700 dark:text-zinc-300 text-sm font-medium text-left">
                         {!! nl2br(e($card->formatted_description)) !!}
                         </p>
                     </div>
