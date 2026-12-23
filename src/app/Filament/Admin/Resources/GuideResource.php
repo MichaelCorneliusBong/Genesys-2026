@@ -93,6 +93,13 @@ class GuideResource extends Resource
                 ->relationship('archetype', 'name'),
         ])
         ->actions([
+            Tables\Actions\Action::make('viewOnWebsite')
+                ->label('View on Website')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->url(fn (Guide $record): string => route('guides.show', $record))
+                ->openUrlInNewTab(),
+
             Tables\Actions\EditAction::make(),
         ])
         ->bulkActions([

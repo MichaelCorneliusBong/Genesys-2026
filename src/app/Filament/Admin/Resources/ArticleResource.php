@@ -88,6 +88,13 @@ class ArticleResource extends Resource
             ])
             ->actions([
 
+                Tables\Actions\Action::make('viewOnWebsite')
+                    ->label('View on Website')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->color('gray')
+                    ->url(fn (Article $record): string => route('articles.show', $record))
+                    ->openUrlInNewTab(),
+
                 Tables\Actions\EditAction::make(),
 
             ])

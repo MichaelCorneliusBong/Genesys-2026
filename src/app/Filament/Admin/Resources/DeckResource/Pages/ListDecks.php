@@ -24,14 +24,14 @@ class ListDecks extends ListRecords
     {
         return [
             Actions\Action::make('importYdk')
-                ->label('Import .ydk')
+                ->label('Import .YDK')
                 ->icon('heroicon-o-arrow-up-tray')
                 ->color('success')
-                ->modalHeading('Import Deck from .ydk')
+                ->modalHeading('Import Deck from .YDK')
                 ->modalSubmitActionLabel('Import Deck')
                 ->form([
                     FileUpload::make('file')
-                        ->label('File .ydk')
+                        ->label('File .YDK')
                         ->required()
                         ->storeFiles(false)
                         ->acceptedFileTypes(['.ydk', 'text/plain', 'application/octet-stream'])
@@ -124,9 +124,6 @@ class ListDecks extends ListRecords
         ];
     }
 
-    /**
-     * @return array<int, \Filament\Forms\Components\Component>
-     */
     protected function deckFields(): array
     {
         return [
@@ -156,10 +153,6 @@ class ListDecks extends ListRecords
         ];
     }
 
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
     protected function deckAttributes(array $data, string $name): array
     {
         return [
@@ -170,9 +163,6 @@ class ListDecks extends ListRecords
         ];
     }
 
-    /**
-     * @param  array{deck: \App\Models\Deck, missing_ids: array<int, int>, imported_ids: array<int, int>, attached: int}  $result
-     */
     protected function notifyImport(array $result, Component $livewire): void
     {
         $missing = $result['missing_ids'];

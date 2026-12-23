@@ -15,11 +15,6 @@ class YdkDeckImporter
     ) {
     }
 
-    /**
-     * Parse the text content of a .ydk file into card ID quantities per section.
-     *
-     * @return array{main: array<int, int>, extra: array<int, int>, side: array<int, int>}
-     */
     public function parse(string $content): array
     {
         $sections = [
@@ -69,11 +64,6 @@ class YdkDeckImporter
         return $sections;
     }
 
-    /**
-     * Parse a YDKE link (ydke://main!extra!side) into card ID quantities per section.
-     *
-     * @return array{main: array<int, int>, extra: array<int, int>, side: array<int, int>}
-     */
     public function parseYdke(string $link): array
     {
         $link = trim($link);
@@ -123,33 +113,16 @@ class YdkDeckImporter
         return $sections;
     }
 
-    /**
-     * Create a deck from .ydk content and attach the matching cards.
-     *
-     * @param  array<string, mixed>  $attributes
-     * @return array{deck: Deck, missing_ids: array<int, int>, imported_ids: array<int, int>, attached: int}
-     */
     public function import(string $content, array $attributes): array
     {
         return $this->importSections($this->parse($content), $attributes);
     }
 
-    /**
-     * Create a deck from a YDKE link and attach the matching cards.
-     *
-     * @param  array<string, mixed>  $attributes
-     * @return array{deck: Deck, missing_ids: array<int, int>, imported_ids: array<int, int>, attached: int}
-     */
     public function importYdke(string $link, array $attributes): array
     {
         return $this->importSections($this->parseYdke($link), $attributes);
     }
 
-    /**
-     * @param  array{main: array<int, int>, extra: array<int, int>, side: array<int, int>}  $sections
-     * @param  array<string, mixed>  $attributes
-     * @return array{deck: Deck, missing_ids: array<int, int>, imported_ids: array<int, int>, attached: int}
-     */
     protected function importSections(array $sections, array $attributes): array
     {
         $ids = collect($sections)

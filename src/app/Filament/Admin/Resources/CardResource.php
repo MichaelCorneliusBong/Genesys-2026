@@ -55,6 +55,10 @@ class CardResource extends Resource
                 ->badge(),
 
         ])
+        ->recordUrl(
+            fn (Card $record): string => route('cards.show', $record),
+            shouldOpenInNewTab: true,
+        )
         ->actions([
             Tables\Actions\DeleteAction::make(),
         ]);

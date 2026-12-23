@@ -7,6 +7,11 @@ use Z3d0X\FilamentLogger\Resources\ActivityResource as BaseActivityResource;
 
 class ActivityResource extends BaseActivityResource
 {
+    public static function getNavigationSort(): ?int
+    {
+        return 1;
+    }
+
     public static function table(Table $table): Table
     {
         $table = parent::table($table);

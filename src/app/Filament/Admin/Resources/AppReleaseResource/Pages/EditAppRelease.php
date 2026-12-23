@@ -14,7 +14,7 @@ class EditAppRelease extends EditRecord
     {
         return [
             Actions\Action::make('viewOnWebsite')
-                ->label('Lihat di Website')
+                ->label('View on Website')
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
                 ->url(fn (): string => route('downloads.index'))

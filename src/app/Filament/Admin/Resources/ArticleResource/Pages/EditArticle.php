@@ -14,7 +14,7 @@ class EditArticle extends EditRecord
     {
         return [
             Actions\Action::make('viewOnWebsite')
-                ->label('Lihat di Website')
+                ->label('View on Website')
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('gray')
                 ->url(fn (): string => route('articles.show', $this->getRecord()))
