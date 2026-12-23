@@ -13,6 +13,13 @@ class EditAppRelease extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('viewOnWebsite')
+                ->label('Lihat di Website')
+                ->icon('heroicon-o-arrow-top-right-on-square')
+                ->color('gray')
+                ->url(fn (): string => route('downloads.index'))
+                ->openUrlInNewTab(),
+
             Actions\DeleteAction::make(),
         ];
     }

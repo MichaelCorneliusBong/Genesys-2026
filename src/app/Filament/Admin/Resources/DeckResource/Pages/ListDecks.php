@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\DeckResource\Pages;
 
 use App\Filament\Admin\Resources\DeckResource;
+use App\Models\Deck;
 use App\Services\YdkDeckImporter;
 use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
@@ -88,6 +89,37 @@ class ListDecks extends ListRecords
 
                     $this->notifyImport($result, $livewire);
                 }),
+            Actions\Action::make('exportCsv')
+                ->label('Export CSV')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->color('gray')
+                ->action(fn () => response()->streamDownload(function () {
+                    $out = fopen('php://output', 'w');
+                    fwrite($out, "\xEF\xBB\xBF");
+                    fputcsv($out, ['ID', 'Name', 'Slug', 'Archetype', 'Difficulty', 'Active', 'Author', 'Source', 'Tournament', 'Placement', 'Event Date', 'Total Genesys Points', 'Created At']);
+
+                    Deck::query()->with(['archetype', 'cards'])->orderBy('id')->chunk(200, function ($decks) use ($out) {
+                        foreach ($decks as $deck) {
+                            fputcsv($out, [
+                                $deck->id,
+                                $deck->name,
+                                $deck->slug,
+                                $deck->archetype?->name,
+                                $deck->difficulty,
+                                $deck->is_active ? 'Yes' : 'No',
+                                $deck->author,
+                                $deck->source,
+                                $deck->tournament_name,
+                                $deck->placement,
+                                $deck->event_date,
+                                $deck->total_genesys_points,
+                                $deck->created_at?->toDateTimeString(),
+                            ]);
+                        }
+                    });
+
+                    fclose($out);
+                }, 'decks-' . now()->format('Y-m-d-H-i-s') . '.csv', ['Content-Type' => 'text/csv'])),
             Actions\CreateAction::make(),
         ];
     }

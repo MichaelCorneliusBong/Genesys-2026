@@ -97,6 +97,7 @@ class TierListResource extends Resource
             'index' => Pages\ListTierLists::route('/'),
             'create' => Pages\CreateTierList::route('/create'),
             'edit' => Pages\EditTierList::route('/{record}/edit'),
+            'board' => Pages\TierListBoard::route('/{record}/board'),
         ];
     }
 }

@@ -46,6 +46,8 @@ class ItemsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('archetype.name')
+            ->reorderable('position')
+            ->defaultSort('position')
 
             ->columns([
 
