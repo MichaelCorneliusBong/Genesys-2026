@@ -86,7 +86,8 @@ class DeckResource extends Resource
                 ->label('Placement'),
 
             Forms\Components\DatePicker::make('event_date')
-                ->label('Event Date'),
+                ->label('Event Date')
+                ->native(false),
         ])
         ->columns(2);
     }

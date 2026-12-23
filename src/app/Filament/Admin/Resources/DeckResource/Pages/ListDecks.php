@@ -67,7 +67,6 @@ class ListDecks extends ListRecords
                         ->label('YDKE Link')
                         ->required()
                         ->rows(3)
-                        ->placeholder('ydke://...!...!...!')
                         ->helperText('Paste a link that starts with ydke://.'),
 
                     Grid::make(2)->schema($this->deckFields()),
@@ -179,7 +178,8 @@ class ListDecks extends ListRecords
                 ->label('Placement'),
 
             DatePicker::make('event_date')
-                ->label('Event Date'),
+                ->label('Event Date')
+                ->native(false),
         ];
     }
 

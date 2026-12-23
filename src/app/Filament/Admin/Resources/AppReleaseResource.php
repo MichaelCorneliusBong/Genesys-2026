@@ -39,8 +39,7 @@ class AppReleaseResource extends Resource
 
                         Forms\Components\TextInput::make('version')
                             ->required()
-                            ->maxLength(255)
-                            ->placeholder('1.0.0'),
+                            ->maxLength(255),
 
                         Forms\Components\Select::make('platform')
                             ->options([
@@ -82,7 +81,6 @@ class AppReleaseResource extends Resource
                         Forms\Components\Textarea::make('requirements')
                             ->label('System requirements')
                             ->rows(3)
-                            ->placeholder("Android 8.0 or later\n2 GB RAM\n150 MB free space")
                             ->columnSpanFull(),
 
                     ]),
