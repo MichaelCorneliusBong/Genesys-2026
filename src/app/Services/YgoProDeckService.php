@@ -28,6 +28,27 @@ class YgoProDeckService
         return $response->json();
     }
 
+    public function getCardById(int $id): ?array
+    {
+        try {
+            $response = Http::get(
+                "{$this->baseUrl}/cardinfo.php",
+                [
+                    'id'   => $id,
+                    'misc' => 'yes',
+                ]
+            );
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        return $response->json('data.0');
+    }
+
     public function downloadImage(
     string $imageUrl,
     string $cardName

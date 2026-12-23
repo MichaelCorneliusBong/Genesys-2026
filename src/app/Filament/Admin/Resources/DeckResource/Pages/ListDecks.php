@@ -7,6 +7,7 @@ use App\Services\YdkDeckImporter;
 use Filament\Actions;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -35,29 +36,7 @@ class ListDecks extends ListRecords
                         ->acceptedFileTypes(['.ydk', 'text/plain', 'application/octet-stream'])
                         ->helperText('Format #main, #extra, and !side with one card ID per line.'),
 
-                    TextInput::make('name')
-                        ->label('Deck Name')
-                        ->maxLength(255)
-                        ->helperText('Leave empty to use the file name.'),
-
-                    Select::make('archetype_id')
-                        ->label('Archetype')
-                        ->relationship('archetype', 'name')
-                        ->searchable()
-                        ->required(),
-
-                    Select::make('difficulty')
-                        ->options([
-                            'beginner' => 'Beginner',
-                            'intermediate' => 'Intermediate',
-                            'advanced' => 'Advanced',
-                        ])
-                        ->default('beginner')
-                        ->required(),
-
-                    Toggle::make('is_active')
-                        ->label('Active')
-                        ->default(true),
+                    ...$this->deckFields(),
                 ])
                 ->action(function (array $data, Component $livewire, YdkDeckImporter $importer) {
                     $file = $data['file'];
@@ -69,29 +48,116 @@ class ListDecks extends ListRecords
                             ->title()
                             ->toString();
 
-                    $result = $importer->import($content, [
-                        'name' => $name,
-                        'archetype_id' => $data['archetype_id'] ?? null,
-                        'difficulty' => $data['difficulty'] ?? 'beginner',
-                        'is_active' => $data['is_active'] ?? true,
-                    ]);
+                    $result = $importer->import($content, $this->deckAttributes($data, $name));
 
-                    $missing = $result['missing_ids'];
+                    $this->notifyImport($result, $livewire);
+                }),
+            Actions\Action::make('importYdke')
+                ->label('Import YDKE')
+                ->icon('heroicon-o-link')
+                ->color('success')
+                ->modalHeading('Import Deck from YDKE Link')
+                ->modalSubmitActionLabel('Import Deck')
+                ->form([
+                    Textarea::make('link')
+                        ->label('YDKE Link')
+                        ->required()
+                        ->rows(3)
+                        ->placeholder('ydke://...!...!...!')
+                        ->helperText('Paste a link that starts with ydke://.'),
 
-                    Notification::make()
-                        ->title('Deck imported')
-                        ->body(
-                            "{$result['deck']->name}: {$result['attached']} card entries added."
-                            . (count($missing) ? ' Not found in database: ' . implode(', ', $missing) : '')
-                        )
-                        ->status(count($missing) ? 'warning' : 'success')
-                        ->send();
+                    ...$this->deckFields(),
+                ])
+                ->action(function (array $data, Component $livewire, YdkDeckImporter $importer) {
+                    $name = trim((string) ($data['name'] ?? '')) ?: 'Imported Deck';
 
-                    $livewire->redirect(
-                        DeckResource::getUrl('edit', ['record' => $result['deck']])
-                    );
+                    try {
+                        $result = $importer->importYdke(
+                            $data['link'],
+                            $this->deckAttributes($data, $name)
+                        );
+                    } catch (\InvalidArgumentException $e) {
+                        Notification::make()
+                            ->title('Import failed')
+                            ->body($e->getMessage())
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    $this->notifyImport($result, $livewire);
                 }),
             Actions\CreateAction::make(),
         ];
+    }
+
+    /**
+     * @return array<int, \Filament\Forms\Components\Component>
+     */
+    protected function deckFields(): array
+    {
+        return [
+            TextInput::make('name')
+                ->label('Deck Name')
+                ->maxLength(255)
+                ->helperText('Leave empty to use the file name or "Imported Deck".'),
+
+            Select::make('archetype_id')
+                ->label('Archetype')
+                ->relationship('archetype', 'name')
+                ->searchable()
+                ->required(),
+
+            Select::make('difficulty')
+                ->options([
+                    'beginner' => 'Beginner',
+                    'intermediate' => 'Intermediate',
+                    'advanced' => 'Advanced',
+                ])
+                ->default('beginner')
+                ->required(),
+
+            Toggle::make('is_active')
+                ->label('Active')
+                ->default(true),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function deckAttributes(array $data, string $name): array
+    {
+        return [
+            'name' => $name,
+            'archetype_id' => $data['archetype_id'] ?? null,
+            'difficulty' => $data['difficulty'] ?? 'beginner',
+            'is_active' => $data['is_active'] ?? true,
+        ];
+    }
+
+    /**
+     * @param  array{deck: \App\Models\Deck, missing_ids: array<int, int>, imported_ids: array<int, int>, attached: int}  $result
+     */
+    protected function notifyImport(array $result, Component $livewire): void
+    {
+        $missing = $result['missing_ids'];
+        $imported = $result['imported_ids'];
+
+        Notification::make()
+            ->title('Deck imported')
+            ->body(
+                "{$result['deck']->name}: {$result['attached']} card entries added."
+                . (count($imported) ? ' New cards imported from API: ' . count($imported) . '.' : '')
+                . (count($missing) ? ' Not found on API: ' . implode(', ', $missing) : '')
+            )
+            ->status(count($missing) ? 'warning' : 'success')
+            ->send();
+
+        $livewire->redirect(
+            DeckResource::getUrl('edit', ['record' => $result['deck']])
+        );
     }
 }
