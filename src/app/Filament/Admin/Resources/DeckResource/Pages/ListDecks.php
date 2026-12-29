@@ -208,9 +208,9 @@ class ListDecks extends ListRecords
         Notification::make()
             ->title('Deck imported')
             ->body(
-                "{$result['deck']->name}: {$result['attached']} card entries added."
-                . (count($imported) ? ' New cards imported from API: ' . count($imported) . '.' : '')
-                . (count($missing) ? ' Not found on API: ' . implode(', ', $missing) : '')
+                "{$result['deck']->name} : {$result['attached']} card entries added."
+                . (count($imported) ? ' New cards imported from API : ' . count($imported) . '.' : '')
+                . (count($missing) ? ' Not found on API : ' . implode(', ', $missing) : '')
             )
             ->status(count($missing) ? 'warning' : 'success')
             ->send();

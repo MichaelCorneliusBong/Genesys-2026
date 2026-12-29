@@ -61,7 +61,7 @@
                                 >
                             @else
                                 <div class="flex h-10 w-10 items-center justify-center rounded bg-gray-100 text-xs text-gray-400 dark:bg-gray-700">
-                                    N/A
+                                    N / A
                                 </div>
                             @endif
 

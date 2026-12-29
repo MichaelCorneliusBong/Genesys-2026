@@ -34,7 +34,7 @@
         </form>
 
         <p class="mt-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
-            Already have an account? 
+            Already have an account ? 
             <a href="{{ route('login') }}" class="text-red-600 dark:text-red-500 font-bold hover:underline">Login</a>
         </p>
 

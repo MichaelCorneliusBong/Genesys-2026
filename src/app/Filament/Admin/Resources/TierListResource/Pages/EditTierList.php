@@ -71,7 +71,7 @@ class EditTierList extends EditRecord
                         ->required()
                         ->storeFiles(false)
                         ->acceptedFileTypes(['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'])
-                        ->helperText('Required columns: archetype_id or archetype, tier (S/A/B/C), and position.'),
+                        ->helperText('Required columns : archetype_id or archetype, tier (S / A / B / C), and position.'),
                 ])
                 ->action(function (array $data): void {
                     $content = $data['file']->get();
@@ -162,7 +162,7 @@ class EditTierList extends EditRecord
 
                     Notification::make()
                         ->title('Tier list imported')
-                        ->body("Created: {$created}, Updated: {$updated}, Failed: {$failed}.")
+                        ->body("Created : {$created}, Updated : {$updated}, Failed : {$failed}.")
                         ->status($failed > 0 ? 'warning' : 'success')
                         ->send();
                 }),

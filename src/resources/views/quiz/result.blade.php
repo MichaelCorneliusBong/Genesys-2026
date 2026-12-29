@@ -6,19 +6,19 @@
 
     @php
         if ($score == $cards->count()) {
-            $title = "Perfect!";
+            $title = "Perfect !";
             $color = "text-yellow-600 dark:text-yellow-400";
             $svg = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>';
         } elseif ($score >= 8) {
-            $title = "Excellent!";
+            $title = "Excellent !";
             $color = "text-green-700 dark:text-green-400";
             $svg = '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>';
         } elseif ($score >= 6) {
-            $title = "Good Job!";
+            $title = "Good Job !";
             $color = "text-blue-600 dark:text-blue-400";
             $svg = '<path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
         } else {
-            $title = "Keep Learning!";
+            $title = "Keep Learning !";
             $color = "text-red-600 dark:text-red-400";
             $svg = '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>';
         }

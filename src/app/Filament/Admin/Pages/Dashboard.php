@@ -36,7 +36,7 @@ class Dashboard extends BaseDashboard
 
                     Notification::make()
                         ->title('Card pool synced')
-                        ->body("Synced: {$synced}, Skipped: {$skipped}, Missing: {$missing}, Repaired image: {$repaired}.")
+                        ->body("Synced : {$synced}, Skipped : {$skipped}, Missing : {$missing}, Repaired image : {$repaired}.")
                         ->status($missing > 0 ? 'warning' : 'success')
                         ->send();
                 }),

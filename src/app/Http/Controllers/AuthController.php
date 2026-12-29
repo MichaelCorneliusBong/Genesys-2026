@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\LoginOtpMail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -167,7 +168,8 @@ class AuthController extends Controller
     {
         if (
             ! session()->has('otp_user') &&
-            ! session()->has('pending_register')
+            ! session()->has('pending_register') &&
+            ! session()->has('password_reset_email')
         ) {
             return redirect()->route('login');
         }
@@ -180,6 +182,77 @@ class AuthController extends Controller
         $request->validate([
             'otp' => 'required',
         ]);
+
+        if (session('otp_type') === 'password_reset') {
+
+            $resetOtp = session('password_reset_otp');
+            $resetExpiresAt = session('password_reset_otp_expires_at');
+            $attempts = (int) session('password_reset_otp_attempts', 0);
+
+            if (
+                ! $resetOtp ||
+                ! $resetExpiresAt ||
+                ! Hash::check((string) $request->otp, $resetOtp) ||
+                now()->greaterThan($resetExpiresAt)
+            ) {
+
+                $attempts++;
+
+                if ($attempts >= 5) {
+
+                    session()->forget([
+                        'otp_type',
+                        'password_reset_user',
+                        'password_reset_email',
+                        'password_reset_otp',
+                        'password_reset_otp_expires_at',
+                        'password_reset_otp_attempts',
+                    ]);
+
+                    return redirect()
+                        ->route('password.request')
+                        ->withErrors([
+                            'otp' => 'Too many incorrect attempts. Please request a new code.',
+                        ]);
+
+                }
+
+                session(['password_reset_otp_attempts' => $attempts]);
+
+                return back()->withErrors([
+                    'otp' => 'Verification code is wrong or expired.',
+                ]);
+
+            }
+
+            $user = session('password_reset_user')
+                ? User::find(session('password_reset_user'))
+                : null;
+
+            session()->forget([
+                'otp_type',
+                'password_reset_user',
+                'password_reset_email',
+                'password_reset_otp',
+                'password_reset_otp_expires_at',
+                'password_reset_otp_attempts',
+            ]);
+
+            if (! $user) {
+
+                return redirect()
+                    ->route('password.request')
+                    ->withErrors([
+                        'email' => 'We could not find an account for that email.',
+                    ]);
+
+            }
+
+            session(['password_reset_verified_user' => $user->id]);
+
+            return redirect()->route('password.reset');
+
+        }
 
         /*
         |--------------------------------------------------------------------------
@@ -268,7 +341,7 @@ class AuthController extends Controller
             ]);
 
             return redirect('/')
-                ->with('success', 'Welcome to GenesysMeta!');
+                ->with('success', 'Welcome to GenesysMeta !');
         }
 
         /*
@@ -362,5 +435,102 @@ class AuthController extends Controller
         ]);
 
         return redirect('/');
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetOtp(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        $otp = random_int(100000, 999999);
+
+        if ($user) {
+
+            Mail::to($user->email)
+                ->send(new LoginOtpMail($otp));
+
+            $storedOtp = Hash::make($otp);
+
+        } else {
+
+            $storedOtp = Hash::make((string) random_int(100000, 999999));
+
+        }
+
+        session()->forget('password_reset_verified_user');
+
+        session([
+            'otp_type' => 'password_reset',
+            'password_reset_user' => $user?->id,
+            'password_reset_email' => $request->email,
+            'password_reset_otp' => $storedOtp,
+            'password_reset_otp_expires_at' => now()->addMinutes(5),
+            'password_reset_otp_attempts' => 0,
+        ]);
+
+        return redirect()->route('verify.otp');
+    }
+
+    public function showResetPassword()
+    {
+        $user = session('password_reset_verified_user')
+            ? User::find(session('password_reset_verified_user'))
+            : null;
+
+        if (! $user) {
+
+            session()->forget('password_reset_verified_user');
+
+            return redirect()->route('password.request');
+
+        }
+
+        return view('auth.reset-password');
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $user = session('password_reset_verified_user')
+            ? User::find(session('password_reset_verified_user'))
+            : null;
+
+        if (! $user) {
+
+            session()->forget('password_reset_verified_user');
+
+            return redirect()->route('password.request');
+
+        }
+
+        $request->validate([
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user->forceFill([
+            'password' => Hash::make($request->password),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        session()->forget([
+            'password_reset_verified_user',
+            'password_reset_user',
+            'password_reset_email',
+            'otp_user',
+            'otp_type',
+        ]);
+
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('login')
+            ->with('success', 'Password has been reset. Please log in.');
     }
 }

@@ -31,7 +31,7 @@
             </h2>
 
             <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-                How many Genesys Points does this card have?
+                How many Genesys Points does this card have ?
             </p>
 
             <div class="grid md:grid-cols-2 gap-3 mt-6">

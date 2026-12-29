@@ -27,6 +27,10 @@
                 <input type="password" name="password" class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-4 py-2.5 text-zinc-900 dark:text-white focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none transition" required>
             </div>
 
+            <p class="text-right text-sm">
+                <a href="{{ route('password.request') }}" class="text-red-600 dark:text-red-500 font-bold hover:underline">Forgot Password ?</a>
+            </p>
+
             <label class="flex items-center gap-3 text-sm text-zinc-600 dark:text-zinc-400 cursor-pointer">
                 <input type="checkbox" name="remember" class="rounded bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-red-600 focus:ring-red-500">
                 Remember Me
@@ -38,7 +42,7 @@
         </form>
 
         <p class="mt-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
-            Don't have an account? 
+            Don't have an account ? 
             <a href="{{ route('register') }}" class="text-red-600 dark:text-red-500 font-bold hover:underline">Register</a>
         </p>
 

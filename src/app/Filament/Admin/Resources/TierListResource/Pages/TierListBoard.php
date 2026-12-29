@@ -42,7 +42,7 @@ class TierListBoard extends Page
 
     public function getTitle(): string
     {
-        return 'Tier Board: ' . $this->record->name;
+        return 'Tier Board : ' . $this->record->name;
     }
 
     protected function getHeaderActions(): array

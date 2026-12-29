@@ -25,6 +25,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'avatar_url',
         'name',
         'email',
+        'email_verified_at',
         'password',
         'otp_code',
         'otp_expires_at',

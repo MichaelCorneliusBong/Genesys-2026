@@ -87,7 +87,7 @@ $isBookmarked = auth()->check()
                             var original = label.textContent;
 
                             var copied = function () {
-                                label.textContent = 'Copied!';
+                                label.textContent = 'Copied !';
                                 setTimeout(function () {
                                     label.textContent = original;
                                 }, 2000);

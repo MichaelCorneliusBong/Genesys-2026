@@ -44,8 +44,8 @@
                 {{-- Light / Dark Mode Toggle --}}
                 <button type="button"
                         @click="$store.theme.toggle()"
-                        title="Toggle light/dark mode"
-                        aria-label="Toggle light/dark mode"
+                        title="Toggle light / dark mode"
+                        aria-label="Toggle light / dark mode"
                         class="rounded border border-zinc-300 bg-zinc-100 p-2 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 transition dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white">
                     {{-- Moon: shown in light mode --}}
                     <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

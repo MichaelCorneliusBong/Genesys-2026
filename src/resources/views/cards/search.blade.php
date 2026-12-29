@@ -86,11 +86,11 @@
                 class="{{ $selectClass }}">
 
             <select name="sort" onchange="this.form.submit()" class="{{ $selectClass }}">
-                <option value="" @selected(! request('sort'))>Sort: Type</option>
-                <option value="name_asc" @selected(request('sort') === 'name_asc')>Sort: Name A-Z</option>
-                <option value="name_desc" @selected(request('sort') === 'name_desc')>Sort: Name Z-A</option>
-                <option value="gp_desc" @selected(request('sort') === 'gp_desc')>Sort: Highest GP</option>
-                <option value="gp_asc" @selected(request('sort') === 'gp_asc')>Sort: Lowest GP</option>
+                <option value="" @selected(! request('sort'))>Sort : Type</option>
+                <option value="name_asc" @selected(request('sort') === 'name_asc')>Sort : Name A-Z</option>
+                <option value="name_desc" @selected(request('sort') === 'name_desc')>Sort : Name Z-A</option>
+                <option value="gp_desc" @selected(request('sort') === 'gp_desc')>Sort : Highest GP</option>
+                <option value="gp_asc" @selected(request('sort') === 'gp_asc')>Sort : Lowest GP</option>
             </select>
 
         </div>
@@ -116,7 +116,7 @@
         </p>
         @if($activeFilters->isNotEmpty())
             <span class="text-zinc-500">
-                FILTERS: <span class="text-zinc-800 dark:text-zinc-200">{{ $activeFilters->count() }}</span> active
+                FILTERS : <span class="text-zinc-800 dark:text-zinc-200">{{ $activeFilters->count() }}</span> active
             </span>
         @endif
     </div>

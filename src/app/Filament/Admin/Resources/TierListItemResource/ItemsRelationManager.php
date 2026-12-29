@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Filament\Admin\Resources\TierListResource\RelationManagers;
+namespace App\Filament\Admin\Resources\TierListItemResource;
 
 use Filament\Forms;
 use Filament\Forms\Form;

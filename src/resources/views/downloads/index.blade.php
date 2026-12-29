@@ -384,19 +384,19 @@
         @php
             $faqs = [
                 [
-                    'q' => 'Why is there no Play Store link?',
+                    'q' => 'Why is there no Play Store link ?',
                     'a' => 'This is a fan project. The APK is published directly from this page so updates arrive fast and no store review is needed.',
                 ],
                 [
-                    'q' => 'Is the APK safe to install?',
+                    'q' => 'Is the APK safe to install ?',
                     'a' => 'Yes. Each build shows a SHA-256 value. Compare it with the file on your phone before you install. A mismatch means the file was changed or damaged.',
                 ],
                 [
-                    'q' => 'Which Android version do I need?',
+                    'q' => 'Which Android version do I need ?',
                     'a' => 'See the Requirements box on the latest build above. It lists the Android version and other needs for that build.',
                 ],
                 [
-                    'q' => 'How do I update the app?',
+                    'q' => 'How do I update the app ?',
                     'a' => 'Download the newest APK and install it over the old version. Your bookmarks and quiz history come back when you sign in.',
                 ],
             ];
