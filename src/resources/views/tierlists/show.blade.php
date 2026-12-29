@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', $tierList->name)
 
 @section('content')
 

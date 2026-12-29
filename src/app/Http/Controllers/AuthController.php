@@ -181,6 +181,8 @@ class AuthController extends Controller
     {
         $request->validate([
             'otp' => 'required',
+        ], [], [
+            'otp' => 'OTP',
         ]);
 
         if (session('otp_type') === 'password_reset') {

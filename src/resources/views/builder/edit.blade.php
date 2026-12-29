@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', $deck ? 'Edit Deck' : 'Build a New Deck')
 
 @section('content')
 

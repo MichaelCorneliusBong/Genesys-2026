@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@section('title', $archetype->name . ' Decks')
 
 @section('content')
 
