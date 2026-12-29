@@ -50,9 +50,11 @@ class AuthController extends Controller
 
         $user->update([
 
-            'otp_code' => $otp,
+            'otp_code' => Hash::make($otp),
 
             'otp_expires_at' => now()->addMinutes(5),
+
+            'otp_attempts' => 0,
 
         ]);
 
@@ -119,9 +121,11 @@ class AuthController extends Controller
 
             'otp_type' => 'register',
 
-            'register_otp' => $otp,
+            'register_otp' => Hash::make($otp),
 
             'register_otp_expires_at' => now()->addMinutes(5),
+
+            'register_otp_attempts' => 0,
 
             'pending_register' => [
 
@@ -185,10 +189,39 @@ class AuthController extends Controller
 
         if (session('otp_type') === 'register') {
 
+            $registerOtp = session('register_otp');
+            $registerExpiresAt = session('register_otp_expires_at');
+            $attempts = (int) session('register_otp_attempts', 0);
+
             if (
-                session('register_otp') != $request->otp ||
-                now()->greaterThan(session('register_otp_expires_at'))
+                ! $registerOtp ||
+                ! $registerExpiresAt ||
+                ! Hash::check((string) $request->otp, $registerOtp) ||
+                now()->greaterThan($registerExpiresAt)
             ) {
+
+                $attempts++;
+
+                if ($attempts >= 5) {
+
+                    session()->forget([
+                        'otp_type',
+                        'register_otp',
+                        'register_otp_expires_at',
+                        'register_otp_attempts',
+                        'pending_register',
+                        'captcha_answer',
+                    ]);
+
+                    return redirect()
+                        ->route('register')
+                        ->withErrors([
+                            'otp' => 'Too many incorrect attempts. Please register again.',
+                        ]);
+
+                }
+
+                session(['register_otp_attempts' => $attempts]);
 
                 return back()->withErrors([
                     'otp' => 'Verification code is wrong or expired.',
@@ -214,6 +247,8 @@ class AuthController extends Controller
 
             Auth::login($user);
 
+            $request->session()->regenerate();
+
             session()->forget([
 
                 'otp_type',
@@ -223,6 +258,8 @@ class AuthController extends Controller
                 'register_otp',
 
                 'register_otp_expires_at',
+
+                'register_otp_attempts',
 
                 'pending_register',
 
@@ -250,11 +287,47 @@ class AuthController extends Controller
 
         if (
 
-            $user->otp_code != $request->otp ||
+            ! $user->otp_code ||
+
+            ! $user->otp_expires_at ||
+
+            ! Hash::check((string) $request->otp, $user->otp_code) ||
 
             now()->greaterThan($user->otp_expires_at)
 
         ) {
+
+            $attempts = (int) $user->otp_attempts + 1;
+
+            if ($attempts >= 5) {
+
+                $user->update([
+
+                    'otp_code' => null,
+
+                    'otp_expires_at' => null,
+
+                    'otp_attempts' => 0,
+
+                ]);
+
+                session()->forget([
+
+                    'otp_user',
+
+                    'otp_type',
+
+                ]);
+
+                return redirect()
+                    ->route('login')
+                    ->withErrors([
+                        'otp' => 'Too many incorrect attempts. Please log in again.',
+                    ]);
+
+            }
+
+            $user->update(['otp_attempts' => $attempts]);
 
             return back()->withErrors([
 
@@ -270,11 +343,15 @@ class AuthController extends Controller
 
             'otp_expires_at' => null,
 
+            'otp_attempts' => 0,
+
             'email_verified_at' => now(),
 
         ]);
 
         Auth::login($user);
+
+        $request->session()->regenerate();
 
         session()->forget([
 

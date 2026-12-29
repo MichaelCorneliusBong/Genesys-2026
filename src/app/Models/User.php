@@ -28,6 +28,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'password',
         'otp_code',
         'otp_expires_at',
+        'otp_attempts',
     ];
 
     /**
@@ -49,6 +50,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
     {
         return [
             'email_verified_at' => 'datetime',
+            'otp_expires_at' => 'datetime',
+            'otp_attempts' => 'integer',
             'password' => 'hashed',
         ];
     }

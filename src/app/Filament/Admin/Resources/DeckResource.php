@@ -18,7 +18,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Tables\Columns\IconColumn;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 
 class DeckResource extends Resource
@@ -96,9 +95,6 @@ class DeckResource extends Resource
     {
     return $table
         ->columns([
-            ImageColumn::make('thumbnail')
-                ->square(),
-
             TextColumn::make('name')
                 ->searchable()
                 ->sortable(),

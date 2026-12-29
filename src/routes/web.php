@@ -135,7 +135,7 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login',
         [AuthController::class,'login']
-    );
+    )->middleware('throttle:5,1');
 
     Route::get('/register',
         [AuthController::class,'showRegister']
@@ -143,7 +143,15 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/register',
         [AuthController::class,'register']
-    );
+    )->middleware('throttle:5,1');
+
+    Route::get('/verify-otp',
+        [AuthController::class,'showVerifyOtp']
+    )->name('verify.otp');
+
+    Route::post('/verify-otp',
+        [AuthController::class,'verifyOtp']
+    )->middleware('throttle:6,1')->name('verify.otp.post');
 
 });
 
@@ -223,14 +231,6 @@ Route::middleware('auth')->group(function () {
         ->name('quiz.result');
 
 });
-
-Route::get('/verify-otp',
-    [AuthController::class,'showVerifyOtp']
-)->name('verify.otp');
-
-Route::post('/verify-otp',
-    [AuthController::class,'verifyOtp']
-)->name('verify.otp.post');
 
 Route::get('/cards/search', function (Illuminate\Http\Request $request) {
 

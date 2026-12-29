@@ -182,6 +182,9 @@ docker compose up -d --build api nginx
 - `project:init` runs `migrate:fresh` and **wipes the database**.
 - `.env` is gitignored; never commit it. The entrypoint generates one with a hard-coded `APP_KEY` if none exists, so run `php artisan key:generate` and use your own key outside local development.
 - `nginx/ssl/` holds a self-signed certificate for `genesys.test`, for **local development only**.
+- For production, set `APP_DEBUG=false` and `MAIL_MAILER=smtp` so OTP codes are emailed instead of written to the log.
+- Login, register and OTP routes are rate-limited. OTP codes are stored hashed and expire after 5 minutes or 5 incorrect attempts.
+- Run `php artisan migrate` after pulling the new `otp_attempts` migration.
 
 ---
 

@@ -13,7 +13,6 @@ class Deck extends Model
         'name',
         'slug',
         'description',
-        'thumbnail',
         'difficulty',
         'is_active',
         
