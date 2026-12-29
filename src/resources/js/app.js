@@ -51,4 +51,250 @@ Alpine.data('quizForm', () => ({
     },
 }));
 
+Alpine.data('deckBuilder', (config = {}) => ({
+    entries: [],
+    sections: [
+        { key: 'main', label: 'Main Deck', limit: ' / 40-60 cards' },
+        { key: 'extra', label: 'Extra Deck', limit: ' / 15 cards' },
+        { key: 'side', label: 'Side Deck', limit: ' / 15 cards' },
+    ],
+    search: '',
+    results: [],
+    loading: false,
+    notice: '',
+    shareCopied: false,
+    ydkeCopied: false,
+
+    init() {
+        this.entries = (config.cards || []).map((card, index) => ({
+            ...card,
+            quantity: Number(card.quantity) || 1,
+            key: `${card.card_id}-${card.card_role}-${index}`,
+        }));
+
+        this.searchCards();
+    },
+
+    countRole(role) {
+        return this.entries
+            .filter((entry) => entry.card_role === role)
+            .reduce((sum, entry) => sum + Number(entry.quantity), 0);
+    },
+
+    get mainCount() {
+        return this.countRole('main');
+    },
+
+    get extraCount() {
+        return this.countRole('extra');
+    },
+
+    get sideCount() {
+        return this.countRole('side');
+    },
+
+    get totalGp() {
+        return this.entries.reduce(
+            (sum, entry) => sum + Number(entry.genesys_points) * Number(entry.quantity),
+            0
+        );
+    },
+
+    entriesFor(role) {
+        return this.entries.filter((entry) => entry.card_role === role);
+    },
+
+    copies(cardId) {
+        return this.entries
+            .filter((entry) => entry.card_id === cardId)
+            .reduce((sum, entry) => sum + Number(entry.quantity), 0);
+    },
+
+    copyTotals() {
+        return this.entries.reduce((totals, entry) => {
+            totals[entry.card_id] = (totals[entry.card_id] || 0) + Number(entry.quantity);
+            return totals;
+        }, {});
+    },
+
+    isExtraType(type) {
+        return /fusion|synchro|xyz|link/i.test(type || '');
+    },
+
+    addCard(card) {
+        this.notice = '';
+
+        if (this.copies(card.id) >= 3) {
+            this.notice = `${card.name} already has the maximum of 3 copies.`;
+            return;
+        }
+
+        const role = this.isExtraType(card.type) ? 'extra' : 'main';
+        const existing = this.entries.find(
+            (entry) => entry.card_id === card.id && entry.card_role === role
+        );
+
+        if (existing) {
+            existing.quantity += 1;
+            return;
+        }
+
+        this.entries.push({
+            ...card,
+            card_id: card.id,
+            card_role: role,
+            quantity: 1,
+            key: `${card.id}-${role}-${Date.now()}`,
+        });
+    },
+
+    increment(entry) {
+        this.notice = '';
+
+        if (this.copies(entry.card_id) >= 3) {
+            this.notice = `${entry.name} already has the maximum of 3 copies.`;
+            return;
+        }
+
+        entry.quantity += 1;
+    },
+
+    decrement(entry) {
+        if (entry.quantity <= 1) {
+            this.remove(entry);
+            return;
+        }
+
+        entry.quantity -= 1;
+    },
+
+    remove(entry) {
+        this.entries = this.entries.filter((item) => item.key !== entry.key);
+    },
+
+    changeRole(entry, role) {
+        if (entry.card_role === role) {
+            return;
+        }
+
+        const existing = this.entries.find(
+            (item) => item !== entry && item.card_id === entry.card_id && item.card_role === role
+        );
+
+        if (existing) {
+            existing.quantity += entry.quantity;
+            this.remove(entry);
+            return;
+        }
+
+        entry.card_role = role;
+    },
+
+    async searchCards() {
+        this.loading = true;
+
+        try {
+            const response = await fetch(
+                `${config.cardsUrl}?q=${encodeURIComponent(this.search || '')}`,
+                { headers: { Accept: 'application/json' } }
+            );
+
+            if (!response.ok) {
+                throw new Error('Search failed');
+            }
+
+            const payload = await response.json();
+            this.results = Array.isArray(payload.data) ? payload.data : [];
+        } catch (error) {
+            this.results = [];
+        } finally {
+            this.loading = false;
+        }
+    },
+
+    get issues() {
+        const issues = [];
+
+        if (this.mainCount < 40) {
+            issues.push(`Main Deck needs at least 40 cards (currently ${this.mainCount}).`);
+        } else if (this.mainCount > 60) {
+            issues.push(`Main Deck can have at most 60 cards (currently ${this.mainCount}).`);
+        }
+
+        if (this.extraCount > 15) {
+            issues.push(`Extra Deck can have at most 15 cards (currently ${this.extraCount}).`);
+        }
+
+        if (this.sideCount > 15) {
+            issues.push(`Side Deck can have at most 15 cards (currently ${this.sideCount}).`);
+        }
+
+        if (this.totalGp > 100) {
+            issues.push(`Total Genesys Points cannot exceed 100 (currently ${this.totalGp}).`);
+        }
+
+        Object.entries(this.copyTotals()).forEach(([cardId, count]) => {
+            if (count > 3) {
+                const entry = this.entries.find((item) => item.card_id === Number(cardId));
+                issues.push(`${entry ? entry.name : 'Card'} has ${count} copies. A card can have at most 3 copies.`);
+            }
+        });
+
+        return issues;
+    },
+
+    get isValid() {
+        return this.issues.length === 0;
+    },
+
+    copyShare() {
+        const input = document.getElementById('share-link');
+
+        if (!input) {
+            return;
+        }
+
+        const done = () => {
+            this.shareCopied = true;
+            setTimeout(() => {
+                this.shareCopied = false;
+            }, 2000);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(input.value).then(done);
+            return;
+        }
+
+        input.select();
+        document.execCommand('copy');
+        done();
+    },
+
+    copyYdke() {
+        const text = config.ydke || '';
+        const done = () => {
+            this.ydkeCopied = true;
+            setTimeout(() => {
+                this.ydkeCopied = false;
+            }, 2000);
+        };
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(done);
+            return;
+        }
+
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+        done();
+    },
+}));
+
 Alpine.start();

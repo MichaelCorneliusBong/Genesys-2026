@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Models\TierList;
 use App\Models\Bookmark;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DeckBuilderController;
 use App\Services\YdkDeckExporter;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\ProfileController;
@@ -37,7 +38,9 @@ Route::get('/deck/{deck:slug}', function (Deck $deck) {
         'cards',
     ]);
 
-    $ydke = app(YdkDeckExporter::class)->toYdke($deck);
+    $ydke = auth()->check()
+        ? app(YdkDeckExporter::class)->toYdke($deck)
+        : null;
 
     return view('decks.show', compact('deck', 'ydke'));
 
@@ -55,7 +58,32 @@ Route::get('/deck/{deck:slug}/download-ydk', function (Deck $deck, YdkDeckExport
         ['Content-Type' => 'text/plain']
     );
 
-})->name('decks.ydk');
+})->middleware('auth')->name('decks.ydk');
+
+Route::middleware('auth')->group(function () {
+
+    Route::get('/deck-builder', [DeckBuilderController::class, 'index'])
+        ->name('builder.index');
+
+    Route::get('/deck-builder/cards', [DeckBuilderController::class, 'cards'])
+        ->name('builder.cards');
+
+    Route::get('/deck-builder/create', [DeckBuilderController::class, 'create'])
+        ->name('builder.create');
+
+    Route::post('/deck-builder', [DeckBuilderController::class, 'store'])
+        ->name('builder.store');
+
+    Route::get('/deck-builder/{deck:slug}/edit', [DeckBuilderController::class, 'edit'])
+        ->name('builder.edit');
+
+    Route::put('/deck-builder/{deck:slug}', [DeckBuilderController::class, 'update'])
+        ->name('builder.update');
+
+    Route::delete('/deck-builder/{deck:slug}', [DeckBuilderController::class, 'destroy'])
+        ->name('builder.destroy');
+
+});
 
 Route::get('/decks/{archetype:slug}', function (Archetype $archetype) {
 

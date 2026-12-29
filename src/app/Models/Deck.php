@@ -10,6 +10,8 @@ use App\Models\Archetype;
 class Deck extends Model
 {
     protected $fillable = [
+        'user_id',
+        'archetype_id',
         'name',
         'slug',
         'description',
@@ -22,6 +24,11 @@ class Deck extends Model
         'placement',
         'event_date',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function cards(): BelongsToMany
     {
@@ -52,16 +59,16 @@ class Deck extends Model
 
     public function getTotalGenesysPointsAttribute(): int
     {
-    return $this->cards
-        ->filter(function ($card) {
-            return in_array(
-                $card->pivot->card_role,
-                ['main', 'extra']
-            );
-        })
-        ->sum(function ($card) {
-            return $card->genesys_points * $card->pivot->quantity;
-        });
+        return $this->cards
+            ->filter(function ($card) {
+                return in_array(
+                    $card->pivot->card_role,
+                    ['main', 'extra', 'side']
+                );
+            })
+            ->sum(function ($card) {
+                return $card->genesys_points * $card->pivot->quantity;
+            });
     }
 
     public function bookmarks()

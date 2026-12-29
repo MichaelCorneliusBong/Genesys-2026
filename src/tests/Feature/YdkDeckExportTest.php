@@ -2,8 +2,10 @@
 
 use App\Models\Card;
 use App\Models\Deck;
+use App\Models\User;
 use App\Services\YdkDeckExporter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
@@ -66,10 +68,24 @@ test('ydke exporter encodes each section as card ids', function () {
     expect(unpack('V*', base64_decode($parts[2])))->toBe([1 => 789]);
 });
 
-test('deck ydk download route returns a ydk file', function () {
+test('deck ydk download route requires login', function () {
     $deck = makeExportDeck();
 
     $this->get(route('decks.ydk', $deck))
+        ->assertRedirect(route('login'));
+});
+
+test('deck ydk download route returns a ydk file for logged in users', function () {
+    $deck = makeExportDeck();
+
+    $user = User::create([
+        'name' => 'Export User',
+        'email' => 'export@example.com',
+        'password' => Hash::make('password123'),
+        'email_verified_at' => now(),
+    ]);
+
+    $this->actingAs($user)->get(route('decks.ydk', $deck))
         ->assertOk()
         ->assertDownload($deck->slug . '.ydk');
 });

@@ -5,18 +5,25 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
     {{-- Header --}}
-    <div class="mb-10 border-l-4 border-red-600 pl-4">
-        <span class="text-xs font-black text-red-600 dark:text-red-500 uppercase tracking-widest block mb-2">
-            Deck Database
-        </span>
-        <h1 class="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white tracking-tight">
-            Browse Archetypes
-        </h1>
-        <p class="mt-4 max-w-3xl text-base text-zinc-700 dark:text-zinc-300 leading-relaxed text-justify">
-            Explore every supported archetype in the Genesys Format.
-            Each archetype contains tournament-ready deck variants,
-            player submissions, and optimized deck builds.
-        </p>
+    <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="border-l-4 border-red-600 pl-4">
+            <span class="text-xs font-black text-red-600 dark:text-red-500 uppercase tracking-widest block mb-2">
+                Deck Database
+            </span>
+            <h1 class="text-4xl md:text-5xl font-black text-zinc-900 dark:text-white tracking-tight">
+                Browse Archetypes
+            </h1>
+            <p class="mt-4 max-w-3xl text-base text-zinc-700 dark:text-zinc-300 leading-relaxed text-justify">
+                Explore every supported archetype in the Genesys Format.
+                Each archetype contains tournament-ready deck variants,
+                player submissions, and optimized deck builds.
+            </p>
+        </div>
+
+        <a href="{{ route('builder.index') }}" class="inline-flex items-center justify-center gap-2 rounded-md bg-red-600 hover:bg-red-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-red-900/15 dark:shadow-red-950/30 transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Open Deck Builder
+        </a>
     </div>
 
     {{-- Grid --}}

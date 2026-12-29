@@ -80,6 +80,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         );
     }
 
+    public function decks()
+    {
+        return $this->hasMany(Deck::class);
+    }
+
     public function quizHistories()
     {
         return $this->hasMany(

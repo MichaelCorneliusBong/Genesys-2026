@@ -69,6 +69,11 @@
                     @endguest
 
                     @auth
+                        <a href="{{ route('builder.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition" title="Deck Builder">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                            </svg>
+                        </a>
                         <a href="{{ route('bookmarks.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition" title="Bookmarks">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
@@ -120,6 +125,7 @@
                 <a href="{{ route('register') }}" class="block w-full text-center px-3 py-3 rounded-md text-base font-bold bg-red-600 text-white hover:bg-red-500 transition shadow-md">Register</a>
             @endguest
             @auth
+                <a href="{{ route('builder.index') }}" class="block px-3 py-3 rounded-md text-base font-bold text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Deck Builder</a>
                 <a href="{{ route('bookmarks.index') }}" class="block px-3 py-3 rounded-md text-base font-bold text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Bookmarks</a>
                 <a href="{{ route('quiz.index') }}" class="block px-3 py-3 rounded-md text-base font-bold text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">Quiz</a>
                 <a href="{{ route('profile') }}" class="block px-3 py-3 rounded-md text-base font-bold text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">My Profile</a>
