@@ -114,6 +114,17 @@ class DeckResource extends Resource
             IconColumn::make('is_active')
                 ->boolean(),
 
+            TextColumn::make('approval_status')
+                ->label('Status')
+                ->badge()
+                ->formatStateUsing(fn (?string $state, Deck $record): string => $record->status_label)
+                ->color(fn (?string $state): string => match ($state) {
+                    Deck::STATUS_APPROVED => 'success',
+                    Deck::STATUS_PENDING => 'warning',
+                    Deck::STATUS_REJECTED => 'danger',
+                    default => 'gray',
+                }),
+
             TextColumn::make('created_at')
                 ->dateTime('d M Y')
                 ->sortable(),

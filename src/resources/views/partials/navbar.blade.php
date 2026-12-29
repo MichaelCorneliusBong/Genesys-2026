@@ -44,7 +44,6 @@
                 {{-- Light / Dark Mode Toggle --}}
                 <button type="button"
                         @click="$store.theme.toggle()"
-                        title="Toggle light / dark mode"
                         aria-label="Toggle light / dark mode"
                         class="rounded border border-zinc-300 bg-zinc-100 p-2 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 transition dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white">
                     {{-- Moon: shown in light mode --}}
@@ -69,17 +68,17 @@
                     @endguest
 
                     @auth
-                        <a href="{{ route('builder.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition" title="Deck Builder">
+                        <a href="{{ route('builder.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
                             </svg>
                         </a>
-                        <a href="{{ route('bookmarks.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition" title="Bookmarks">
+                        <a href="{{ route('bookmarks.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
                             </svg>
                         </a>
-                        <a href="{{ route('quiz.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition" title="Quiz">
+                        <a href="{{ route('quiz.index') }}" class="rounded bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 border border-zinc-300 dark:border-zinc-700 p-2 text-zinc-900 dark:text-white transition">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
                             </svg>

@@ -10,7 +10,7 @@ class DeckController extends Controller
     public function index(): View
     {
         $decks = Deck::query()
-            ->where('is_active', true)
+            ->publiclyVisible()
             ->latest()
             ->paginate(12);
 
@@ -21,6 +21,8 @@ class DeckController extends Controller
 
     public function show(Deck $deck): View
     {
+        abort_unless($deck->canBeViewedBy(auth()->user()), 404);
+
         $deck->load(
             'cards',
             'archetype'

@@ -76,6 +76,24 @@ class DeckBuilderController extends Controller
             ->with('success', 'Deck updated successfully.');
     }
 
+    public function publish(Request $request, Deck $deck): RedirectResponse
+    {
+        $this->ensureOwner($request, $deck);
+
+        abort_unless(
+            in_array($deck->approval_status, [Deck::STATUS_PRIVATE, Deck::STATUS_REJECTED], true),
+            403
+        );
+
+        $deck->update([
+            'approval_status' => Deck::STATUS_PENDING,
+            'submitted_at' => now(),
+            'reviewed_at' => null,
+        ]);
+
+        return back()->with('success', 'Deck submitted for admin approval.');
+    }
+
     public function destroy(Request $request, Deck $deck): RedirectResponse
     {
         $this->ensureOwner($request, $deck);
@@ -182,7 +200,9 @@ class DeckBuilderController extends Controller
 
     protected function persist(Deck $deck, Request $request, array $data): Deck
     {
-        return DB::transaction(function () use ($deck, $request, $data) {
+        $wasPublic = $deck->exists && $deck->isPubliclyVisible();
+
+        $deck = DB::transaction(function () use ($deck, $request, $data) {
             $creating = ! $deck->exists;
 
             $attributes = [
@@ -192,6 +212,9 @@ class DeckBuilderController extends Controller
                 'description' => $data['description'] ?? null,
                 'author' => $request->user()->name,
                 'user_id' => $request->user()->id,
+                'approval_status' => Deck::STATUS_PRIVATE,
+                'submitted_at' => null,
+                'reviewed_at' => null,
             ];
 
             if ($creating) {
@@ -213,6 +236,12 @@ class DeckBuilderController extends Controller
 
             return $deck;
         });
+
+        if ($wasPublic) {
+            $deck->bookmarks()->delete();
+        }
+
+        return $deck;
     }
 
     protected function uniqueSlug(string $name): string

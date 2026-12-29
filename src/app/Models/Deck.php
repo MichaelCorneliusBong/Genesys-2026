@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,6 +10,14 @@ use App\Models\Archetype;
 
 class Deck extends Model
 {
+    public const STATUS_PRIVATE = 'private';
+
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_APPROVED = 'approved';
+
+    public const STATUS_REJECTED = 'rejected';
+
     protected $fillable = [
         'user_id',
         'archetype_id',
@@ -17,6 +26,9 @@ class Deck extends Model
         'description',
         'difficulty',
         'is_active',
+        'approval_status',
+        'submitted_at',
+        'reviewed_at',
         
         'author',
         'source',
@@ -24,6 +36,67 @@ class Deck extends Model
         'placement',
         'event_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Deck $deck) {
+            if (! $deck->approval_status) {
+                $deck->approval_status = $deck->user_id === null
+                    ? self::STATUS_APPROVED
+                    : self::STATUS_PRIVATE;
+            }
+        });
+
+        static::updated(function (Deck $deck) {
+            if ($deck->wasChanged(['approval_status', 'is_active']) && ! $deck->isPubliclyVisible()) {
+                $deck->bookmarks()->delete();
+            }
+        });
+    }
+
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query
+            ->where('approval_status', self::STATUS_APPROVED)
+            ->where('is_active', true);
+    }
+
+    public function isPubliclyVisible(): bool
+    {
+        return $this->approval_status === self::STATUS_APPROVED && (bool) $this->is_active;
+    }
+
+    public function canBeViewedBy(?User $user): bool
+    {
+        if ($this->isPubliclyVisible()) {
+            return true;
+        }
+
+        if (! $user) {
+            return false;
+        }
+
+        return $this->user_id === $user->id || $user->hasRole('super_admin');
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return match ($this->approval_status) {
+            self::STATUS_PENDING => 'Pending Approval',
+            self::STATUS_APPROVED => 'Published',
+            self::STATUS_REJECTED => 'Rejected',
+            default => 'Private',
+        };
+    }
 
     public function user()
     {

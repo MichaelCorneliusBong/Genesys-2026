@@ -4,6 +4,8 @@
 
 @php
     $inputClass = 'w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all';
+    $selectClass = $inputClass . ' appearance-none cursor-pointer pr-11';
+    $optionClass = 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white';
     $labelClass = 'block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2';
 @endphp
 
@@ -40,23 +42,67 @@
     </div>
 
     @if($deck)
+        @php
+            $statusClass = match ($deck->approval_status) {
+                'approved' => 'bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-700/50 text-green-700 dark:text-green-400',
+                'pending' => 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700/50 text-amber-700 dark:text-amber-400',
+                'rejected' => 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700/50 text-red-600 dark:text-red-400',
+                default => 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400',
+            };
+        @endphp
         <div class="mb-6 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-5 shadow-md">
-            <label class="{{ $labelClass }}">Share Link</label>
-            <div class="flex flex-col sm:flex-row gap-3">
-                <input
-                    id="share-link"
-                    type="text"
-                    readonly
-                    value="{{ route('decks.show', $deck) }}"
-                    class="{{ $inputClass }} sm:flex-1"
-                >
-                <button
-                    type="button"
-                    x-on:click="copyShare"
-                    class="rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-5 py-3 text-sm font-bold text-zinc-900 dark:text-white transition-colors"
-                >
-                    <span x-text="shareCopied ? 'Copied !' : 'Copy Link'">Copy Link</span>
-                </button>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <label class="{{ $labelClass }}">Deck Status</label>
+                    <span class="inline-flex rounded border px-2.5 py-1 text-xs font-bold uppercase tracking-widest {{ $statusClass }}">
+                        {{ $deck->status_label }}
+                    </span>
+                    <p class="mt-2 text-xs font-bold text-zinc-500">
+                        @if($deck->approval_status === 'approved')
+                            This deck is public and can be viewed, shared, and bookmarked.
+                        @elseif($deck->approval_status === 'pending')
+                            This deck is waiting for admin approval. Editing it will make it private again.
+                        @elseif($deck->approval_status === 'rejected')
+                            This deck was rejected by an admin. Update it, then publish it again.
+                        @else
+                            This deck is private. Only you can see it until you publish it and an admin approves it.
+                        @endif
+                    </p>
+                </div>
+
+                @if(in_array($deck->approval_status, ['private', 'rejected'], true))
+                    <form method="POST" action="{{ route('builder.publish', $deck) }}">
+                        @csrf
+                        <button type="submit" class="rounded-md bg-green-600 hover:bg-green-500 px-6 py-3 text-sm font-black text-white shadow-lg shadow-green-900/15 dark:shadow-green-950/30 transition-colors">
+                            {{ $deck->approval_status === 'rejected' ? 'Publish Again' : 'Publish Deck' }}
+                        </button>
+                    </form>
+                @endif
+            </div>
+
+            @if($deck->approval_status === 'approved')
+                <div class="mt-5">
+                    <label class="{{ $labelClass }}">Share Link</label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input
+                            id="share-link"
+                            type="text"
+                            readonly
+                            value="{{ route('decks.show', $deck) }}"
+                            class="{{ $inputClass }} sm:flex-1"
+                        >
+                        <button
+                            type="button"
+                            x-on:click="copyShare"
+                            class="rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-5 py-3 text-sm font-bold text-zinc-900 dark:text-white transition-colors"
+                        >
+                            <span x-text="shareCopied ? 'Copied !' : 'Copy Link'">Copy Link</span>
+                        </button>
+                    </div>
+                </div>
+            @endif
+
+            <div class="mt-5 flex flex-wrap items-center gap-2">
                 <a href="{{ route('decks.show', $deck) }}" class="rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-5 py-3 text-center text-sm font-bold text-zinc-900 dark:text-white transition-colors">
                     View Deck
                 </a>
@@ -100,23 +146,33 @@
 
                 <div>
                     <label class="{{ $labelClass }}">Archetype</label>
-                    <select name="archetype_id" required class="{{ $inputClass }}">
-                        <option value="">Select Archetype</option>
-                        @foreach($archetypes as $archetype)
-                            <option value="{{ $archetype->id }}" @selected((int) old('archetype_id', $deck->archetype_id ?? '') === $archetype->id)>
-                                {{ $archetype->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <div class="relative">
+                        <select name="archetype_id" required class="{{ $selectClass }}">
+                            <option value="" class="{{ $optionClass }}">Select Archetype</option>
+                            @foreach($archetypes as $archetype)
+                                <option value="{{ $archetype->id }}" class="{{ $optionClass }}" @selected((int) old('archetype_id', $deck->archetype_id ?? '') === $archetype->id)>
+                                    {{ $archetype->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
                 </div>
 
                 <div>
                     <label class="{{ $labelClass }}">Difficulty</label>
-                    <select name="difficulty" required class="{{ $inputClass }}">
-                        <option value="beginner" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'beginner')>Beginner</option>
-                        <option value="intermediate" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'intermediate')>Intermediate</option>
-                        <option value="advanced" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'advanced')>Advanced</option>
-                    </select>
+                    <div class="relative">
+                        <select name="difficulty" required class="{{ $selectClass }}">
+                            <option value="beginner" class="{{ $optionClass }}" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'beginner')>Beginner</option>
+                            <option value="intermediate" class="{{ $optionClass }}" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'intermediate')>Intermediate</option>
+                            <option value="advanced" class="{{ $optionClass }}" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'advanced')>Advanced</option>
+                        </select>
+                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
                 </div>
 
                 <div class="md:col-span-3">

@@ -1,11 +1,15 @@
 <?php
 
+use App\Filament\Admin\Resources\ApprovalResource;
+use App\Filament\Admin\Resources\ApprovalResource\Pages\ViewApproval;
 use App\Models\Archetype;
 use App\Models\Card;
 use App\Models\Deck;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 
 uses(RefreshDatabase::class);
 
@@ -100,8 +104,9 @@ test('logged in users see download and copy buttons next to bookmark', function 
         ->assertSee('ydke://', false);
 });
 
-test('logged in user can save a valid deck and get share and export links', function () {
+test('saved user decks stay private until published and approved', function () {
     $user = makeBuilderUser();
+    $other = makeBuilderUser('other-viewer@example.com');
     $archetype = makeBuilderArchetype();
     $cards = makeBuilderCards(20, 0);
     $payload = builderMainPayload($cards, 2);
@@ -122,26 +127,139 @@ test('logged in user can save a valid deck and get share and export links', func
 
     expect($deck->name)->toBe('My First Deck');
     expect($deck->user_id)->toBe($user->id);
+    expect($deck->approval_status)->toBe(Deck::STATUS_PRIVATE);
     expect($deck->cards->sum('pivot.quantity'))->toBe(40);
 
     $this->actingAs($user)
         ->get(route('builder.edit', $deck))
         ->assertOk()
-        ->assertSee('Share Link')
-        ->assertSee(route('decks.show', $deck))
+        ->assertSee('Private')
+        ->assertSee('Publish Deck')
+        ->assertDontSee('Share Link')
         ->assertSee('Download .YDK')
         ->assertSee('Copy YDKE');
 
     $this->actingAs($user)
         ->get(route('decks.show', $deck))
         ->assertOk()
+        ->assertSee('Private - Not Bookmarkable')
+        ->assertDontSee('Bookmark Deck')
         ->assertSee('Download .YDK')
         ->assertSee('Copy YDKE');
+
+    $this->actingAs($other)
+        ->get(route('decks.show', $deck))
+        ->assertNotFound();
+
+    $this->actingAs($other)
+        ->get(route('decks.ydk', $deck))
+        ->assertNotFound();
+
+    $this->get(route('decks.show', $deck))->assertNotFound();
+
+    $this->get(route('decks.list', $archetype->slug))
+        ->assertOk()
+        ->assertDontSee('My First Deck');
+
+    $this->actingAs($user)
+        ->post(route('bookmark.store', $deck))
+        ->assertForbidden();
+
+    expect($user->bookmarks()->count())->toBe(0);
+
+    $this->actingAs($user)
+        ->post(route('builder.publish', $deck))
+        ->assertRedirect();
+
+    expect($deck->fresh()->approval_status)->toBe(Deck::STATUS_PENDING);
+
+    $this->actingAs($other)
+        ->get(route('decks.show', $deck))
+        ->assertNotFound();
 
     $this->actingAs($user)
         ->get(route('decks.ydk', $deck))
         ->assertOk()
         ->assertDownload($deck->slug . '.ydk');
+});
+
+test('admin approves or rejects pending decks from the approval menu', function () {
+    $owner = makeBuilderUser('owner-publish@example.com');
+    $admin = makeBuilderUser('admin-approval@example.com');
+    $role = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+    $admin->assignRole($role);
+
+    $archetype = makeBuilderArchetype();
+    $card = makeBuilderCard('Blue-Eyes White Dragon', 0);
+    $deck = Deck::create([
+        'user_id' => $owner->id,
+        'name' => 'Pending Deck',
+        'slug' => 'pending-deck',
+        'archetype_id' => $archetype->id,
+        'difficulty' => 'beginner',
+        'is_active' => true,
+        'approval_status' => Deck::STATUS_PENDING,
+        'submitted_at' => now(),
+    ]);
+    $deck->cards()->attach($card->id, ['quantity' => 2, 'card_role' => 'main']);
+
+    expect(ApprovalResource::getEloquentQuery()->pluck('name')->all())
+        ->toContain('Pending Deck');
+
+    $this->actingAs($admin)
+        ->get(ApprovalResource::getUrl('view', ['record' => $deck]))
+        ->assertOk()
+        ->assertSee('Blue-Eyes White Dragon')
+        ->assertSee('2x')
+        ->assertSee('Approve')
+        ->assertSee('Reject');
+
+    Livewire::actingAs($admin)
+        ->test(ViewApproval::class, ['record' => $deck->getRouteKey()])
+        ->callAction('approve')
+        ->assertRedirect(ApprovalResource::getUrl('index'));
+
+    expect($deck->fresh()->approval_status)->toBe(Deck::STATUS_APPROVED);
+    expect($deck->fresh()->reviewed_at)->not->toBeNull();
+
+    $this->actingAs($owner)
+        ->get(route('builder.edit', $deck))
+        ->assertOk()
+        ->assertSee('Share Link')
+        ->assertSee(route('decks.show', $deck));
+
+    $this->actingAs($owner)
+        ->post(route('bookmark.store', $deck))
+        ->assertRedirect();
+
+    expect($owner->bookmarks()->where('deck_id', $deck->id)->exists())->toBeTrue();
+
+    $other = makeBuilderUser('reject-check@example.com');
+    $rejected = Deck::create([
+        'user_id' => $other->id,
+        'name' => 'Rejected Deck',
+        'slug' => 'rejected-deck',
+        'archetype_id' => $archetype->id,
+        'difficulty' => 'beginner',
+        'is_active' => true,
+        'approval_status' => Deck::STATUS_PENDING,
+        'submitted_at' => now(),
+    ]);
+
+    $this->actingAs($admin)
+        ->get(ApprovalResource::getUrl('view', ['record' => $rejected]))
+        ->assertOk();
+
+    Livewire::actingAs($admin)
+        ->test(ViewApproval::class, ['record' => $rejected->getRouteKey()])
+        ->callAction('reject')
+        ->assertRedirect(ApprovalResource::getUrl('index'));
+
+    expect($rejected->fresh()->approval_status)->toBe(Deck::STATUS_REJECTED);
+    expect($rejected->fresh()->reviewed_at)->not->toBeNull();
+
+    expect(ApprovalResource::getEloquentQuery()->pluck('name')->all())
+        ->not->toContain('Rejected Deck');
 });
 
 test('deck builder rejects decks that break genesys limits', function () {

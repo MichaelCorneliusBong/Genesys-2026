@@ -23,7 +23,9 @@ Route::get('/', function () {
 
 Route::get('/decks', function () {
 
-    $archetypes = Archetype::withCount('decks')
+    $archetypes = Archetype::withCount([
+        'decks' => fn ($query) => $query->publiclyVisible(),
+    ])
         ->orderBy('name')
         ->get();
 
@@ -33,12 +35,14 @@ Route::get('/decks', function () {
 
 Route::get('/deck/{deck:slug}', function (Deck $deck) {
 
+    abort_unless($deck->canBeViewedBy(auth()->user()), 404);
+
     $deck->load([
         'archetype',
         'cards',
     ]);
 
-    $ydke = auth()->check()
+    $ydke = auth()->check() && $deck->canBeViewedBy(auth()->user())
         ? app(YdkDeckExporter::class)->toYdke($deck)
         : null;
 
@@ -47,6 +51,8 @@ Route::get('/deck/{deck:slug}', function (Deck $deck) {
 })->name('decks.show');
 
 Route::get('/deck/{deck:slug}/download-ydk', function (Deck $deck, YdkDeckExporter $exporter) {
+
+    abort_unless($deck->canBeViewedBy(auth()->user()), 404);
 
     $deck->load('cards');
 
@@ -80,6 +86,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/deck-builder/{deck:slug}', [DeckBuilderController::class, 'update'])
         ->name('builder.update');
 
+    Route::post('/deck-builder/{deck:slug}/publish', [DeckBuilderController::class, 'publish'])
+        ->name('builder.publish');
+
     Route::delete('/deck-builder/{deck:slug}', [DeckBuilderController::class, 'destroy'])
         ->name('builder.destroy');
 
@@ -88,6 +97,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/decks/{archetype:slug}', function (Archetype $archetype) {
 
     $decks = $archetype->decks()
+        ->publiclyVisible()
         ->latest()
         ->paginate(12);
 
@@ -207,6 +217,8 @@ Route::post('/logout',
 
 Route::post('/bookmark/{deck}', function (Deck $deck) {
 
+    abort_unless($deck->isPubliclyVisible(), 403, 'This deck is private and cannot be bookmarked.');
+
     $bookmark = Bookmark::where([
         'user_id' => auth()->id(),
         'deck_id' => $deck->id,
@@ -244,6 +256,7 @@ Route::get('/bookmarks', function () {
 
     $bookmarks = Bookmark::with('deck.archetype')
         ->where('user_id', auth()->id())
+        ->whereHas('deck', fn ($query) => $query->publiclyVisible())
         ->latest()
         ->get();
 
@@ -411,7 +424,10 @@ Route::get('/cards/search', function (Illuminate\Http\Request $request) {
 
 Route::get('/cards/{card}', function (Card $card) {
 
-    $card->load('decks.archetype');
+    $card->load([
+        'decks' => fn ($query) => $query->publiclyVisible(),
+        'decks.archetype',
+    ]);
 
     return view(
         'cards.show',

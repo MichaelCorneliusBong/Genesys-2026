@@ -38,13 +38,24 @@
                     $mainCount = $deck->cards->where('pivot.card_role', 'main')->sum('pivot.quantity');
                     $extraCount = $deck->cards->where('pivot.card_role', 'extra')->sum('pivot.quantity');
                     $sideCount = $deck->cards->where('pivot.card_role', 'side')->sum('pivot.quantity');
+                    $statusClass = match ($deck->approval_status) {
+                        'approved' => 'bg-green-50 dark:bg-green-950/30 border-green-300 dark:border-green-700/50 text-green-700 dark:text-green-400',
+                        'pending' => 'bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700/50 text-amber-700 dark:text-amber-400',
+                        'rejected' => 'bg-red-50 dark:bg-red-950/30 border-red-300 dark:border-red-700/50 text-red-600 dark:text-red-400',
+                        default => 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400',
+                    };
                 @endphp
                 <div class="flex flex-col rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-5 shadow-md">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <span class="rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-widest">
-                                {{ $deck->archetype?->name ?? 'No Archetype' }}
-                            </span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 px-2 py-0.5 text-[10px] font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-widest">
+                                    {{ $deck->archetype?->name ?? 'No Archetype' }}
+                                </span>
+                                <span class="rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest {{ $statusClass }}">
+                                    {{ $deck->status_label }}
+                                </span>
+                            </div>
                             <h2 class="mt-3 text-xl font-black text-zinc-900 dark:text-white truncate">{{ $deck->name }}</h2>
                             <p class="mt-1 text-xs font-bold text-zinc-500">By {{ $deck->author ?: auth()->user()->name }}</p>
                         </div>
@@ -79,6 +90,14 @@
                         <a href="{{ route('decks.show', $deck) }}" class="rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-3 py-2 text-xs font-bold text-zinc-900 dark:text-white transition-colors">
                             View Deck
                         </a>
+                        @if(in_array($deck->approval_status, ['private', 'rejected'], true))
+                            <form method="POST" action="{{ route('builder.publish', $deck) }}">
+                                @csrf
+                                <button type="submit" class="rounded border border-green-300 dark:border-green-800 bg-green-50 dark:bg-green-950/30 hover:bg-green-100 dark:hover:bg-green-950/50 px-3 py-2 text-xs font-bold text-green-700 dark:text-green-400 transition-colors">
+                                    {{ $deck->approval_status === 'rejected' ? 'Publish Again' : 'Publish' }}
+                                </button>
+                            </form>
+                        @endif
                         <form method="POST" action="{{ route('builder.destroy', $deck) }}" class="ml-auto" onsubmit="return confirm('Delete this deck ?')">
                             @csrf
                             @method('DELETE')

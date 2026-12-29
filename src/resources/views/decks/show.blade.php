@@ -9,6 +9,7 @@ $sideDeck = $deck->cards->where('pivot.card_role', 'side');
 $isBookmarked = auth()->check()
     ? auth()->user()->bookmarks()->where('deck_id', $deck->id)->exists()
     : false;
+$isBookmarkable = $deck->isPubliclyVisible();
 @endphp
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
@@ -18,6 +19,20 @@ $isBookmarked = auth()->check()
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18"/></svg>
         Back to {{ $deck->archetype->name }}
     </a>
+
+    @if(! $isBookmarkable)
+        <div class="mb-6 rounded-md border border-amber-300 dark:border-amber-700/50 bg-amber-50 dark:bg-amber-950/30 px-5 py-4 shadow-md">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">Deck Status</span>
+                <span class="rounded border border-amber-300 dark:border-amber-700/50 bg-white/60 dark:bg-black/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-amber-800 dark:text-amber-300">
+                    {{ $deck->status_label }}
+                </span>
+            </div>
+            <p class="text-sm font-bold text-amber-800 dark:text-amber-300">
+                This deck is not published. Only the owner and admins can view it. It cannot be bookmarked until an admin approves it.
+            </p>
+        </div>
+    @endif
 
     {{-- Header Dashboard Panel --}}
     <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 sm:p-8 shadow-md">
@@ -47,6 +62,7 @@ $isBookmarked = auth()->check()
             <div>
                 <div class="flex flex-wrap items-center gap-3">
                     @auth
+                    @if($isBookmarkable)
                     <form method="POST" action="{{ route('bookmark.store', $deck) }}">
                         @csrf
                         <button class="flex items-center gap-2 rounded border px-5 py-2.5 text-sm font-bold transition-all shadow-sm 
@@ -63,6 +79,12 @@ $isBookmarked = auth()->check()
                             @endif
                         </button>
                     </form>
+                    @else
+                    <span class="flex items-center gap-2 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-5 py-2.5 text-sm font-bold text-zinc-500 dark:text-zinc-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        Private - Not Bookmarkable
+                    </span>
+                    @endif
                     <a href="{{ route('decks.ydk', $deck) }}" class="inline-flex items-center gap-2 rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-5 py-2.5 text-sm font-bold text-zinc-900 dark:text-white transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                         Download .YDK
