@@ -64,6 +64,10 @@ Alpine.data('deckBuilder', (config = {}) => ({
     notice: '',
     shareCopied: false,
     ydkeCopied: false,
+    importPayload: '',
+    importing: false,
+    importMessage: '',
+    importError: false,
 
     init() {
         this.entries = (config.cards || []).map((card, index) => ({
@@ -269,6 +273,78 @@ Alpine.data('deckBuilder', (config = {}) => ({
         input.select();
         document.execCommand('copy');
         done();
+    },
+
+    async importDeck() {
+        const payload = (this.importPayload || '').trim();
+
+        this.importMessage = '';
+        this.importError = false;
+
+        if (!payload) {
+            this.importMessage = 'Paste .YDK content or a ydke:// link first.';
+            this.importError = true;
+            return;
+        }
+
+        if (this.entries.length > 0 && !window.confirm('Importing will replace the cards currently in the builder. Continue ?')) {
+            return;
+        }
+
+        this.importing = true;
+
+        try {
+            const response = await fetch(config.importUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': config.csrfToken,
+                },
+                body: JSON.stringify({ payload }),
+            });
+
+            const data = await response.json().catch(() => null);
+
+            if (!response.ok || !data) {
+                throw new Error((data && data.message) || 'Could not import this deck. Reload the page and try again.');
+            }
+
+            this.entries = (data.entries || []).map((card, index) => ({
+                ...card,
+                quantity: Number(card.quantity) || 1,
+                key: `${card.card_id}-${card.card_role}-${index}-${Date.now()}`,
+            }));
+            this.notice = '';
+            this.importPayload = '';
+            this.importMessage = data.message || 'Deck imported into the builder.';
+            this.importError = false;
+        } catch (error) {
+            this.importMessage = error.message || 'Could not import this deck.';
+            this.importError = true;
+        } finally {
+            this.importing = false;
+        }
+    },
+
+    loadYdkFile(event) {
+        const input = event.target;
+        const file = input.files && input.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            this.importPayload = String(reader.result || '');
+            this.importMessage = `Loaded ${file.name}. Click Import Into Builder to load its cards.`;
+            this.importError = false;
+            input.value = '';
+        };
+
+        reader.readAsText(file);
     },
 
     copyYdke() {

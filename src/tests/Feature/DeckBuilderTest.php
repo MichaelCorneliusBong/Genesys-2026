@@ -79,6 +79,7 @@ test('guests cannot use deck builder or deck export', function () {
 
     $this->get(route('decks.show', $deck))
         ->assertOk()
+        ->assertDontSee('Copy Into Deck Builder')
         ->assertDontSee('Download .YDK')
         ->assertDontSee('Copy YDKE')
         ->assertDontSee('ydke://', false);
@@ -100,7 +101,7 @@ test('logged in users see download and copy buttons next to bookmark', function 
     $this->actingAs($user)
         ->get(route('decks.show', $deck))
         ->assertOk()
-        ->assertSeeInOrder(['Bookmark Deck', 'Download .YDK', 'Copy YDKE'])
+        ->assertSeeInOrder(['Bookmark Deck', 'Copy Into Deck Builder', 'Download .YDK', 'Copy YDKE'])
         ->assertSee('ydke://', false);
 });
 
@@ -330,6 +331,106 @@ test('deck builder rejects extra side copies and points limit violations', funct
     expect(implode(' ', $errors))->toContain('Total Genesys Points cannot exceed 100');
     expect(implode(' ', $errors))->toContain('Duplicate Card has 4 copies');
     expect(Deck::query()->where('user_id', $user->id)->count())->toBe(0);
+});
+
+test('builder imports ydk and ydke data without saving a deck yet', function () {
+    $user = makeBuilderUser('import-builder@example.com');
+    $main = makeBuilderCard('Import Main Card', 5);
+    $extra = makeBuilderCard('Import Extra Card', 10, 'Fusion Monster');
+    $side = makeBuilderCard('Import Side Card', 0, 'Trap Card');
+
+    $this->actingAs($user)
+        ->postJson(route('builder.import'), [
+            'payload' => "#created by GenesysMeta\n#main\n{$main->ygoprodeck_id}\n{$main->ygoprodeck_id}\n#extra\n{$extra->ygoprodeck_id}\n!side\n{$side->ygoprodeck_id}\n",
+        ])
+        ->assertOk()
+        ->assertJsonCount(3, 'entries')
+        ->assertJsonPath('entries.0.card_id', $main->id)
+        ->assertJsonPath('entries.0.card_role', 'main')
+        ->assertJsonPath('entries.0.quantity', 2)
+        ->assertJsonPath('entries.1.card_role', 'extra')
+        ->assertJsonPath('entries.2.card_role', 'side')
+        ->assertJsonPath('message', 'Imported 4 cards into the builder.');
+
+    $ydke = 'ydke://'
+        . base64_encode(pack('V', $main->ygoprodeck_id))
+        . '!'
+        . base64_encode(pack('V', $extra->ygoprodeck_id))
+        . '!'
+        . base64_encode(pack('V', $side->ygoprodeck_id));
+
+    $this->actingAs($user)
+        ->postJson(route('builder.import'), ['payload' => $ydke])
+        ->assertOk()
+        ->assertJsonCount(3, 'entries')
+        ->assertJsonPath('entries.0.card_role', 'main')
+        ->assertJsonPath('entries.1.card_role', 'extra')
+        ->assertJsonPath('entries.2.card_role', 'side');
+
+    $this->actingAs($user)
+        ->postJson(route('builder.import'), ['payload' => 'ydke://not-valid'])
+        ->assertStatus(422);
+
+    expect(Deck::query()->where('user_id', $user->id)->count())->toBe(0);
+});
+
+test('logged in users can copy a public deck into their deck builder', function () {
+    $owner = makeBuilderUser('copy-owner@example.com');
+    $user = makeBuilderUser('copy-user@example.com');
+    $archetype = makeBuilderArchetype('Copy Archetype');
+    $main = makeBuilderCard('Copy Main Card', 5);
+    $extra = makeBuilderCard('Copy Extra Card', 10, 'Fusion Monster');
+    $deck = Deck::create([
+        'user_id' => $owner->id,
+        'name' => 'Public Copy Deck',
+        'slug' => 'public-copy-deck',
+        'archetype_id' => $archetype->id,
+        'difficulty' => 'advanced',
+        'description' => 'Copied description',
+        'is_active' => true,
+        'approval_status' => Deck::STATUS_APPROVED,
+    ]);
+    $deck->cards()->attach($main->id, ['quantity' => 2, 'card_role' => 'main']);
+    $deck->cards()->attach($extra->id, ['quantity' => 1, 'card_role' => 'extra']);
+
+    $this->get(route('builder.copy', $deck))->assertRedirect(route('login'));
+
+    $this->actingAs($user)
+        ->get(route('decks.show', $deck))
+        ->assertOk()
+        ->assertSee('Copy Into Deck Builder')
+        ->assertSee(route('builder.copy', $deck));
+
+    $response = $this->actingAs($user)->get(route('builder.copy', $deck));
+
+    $response->assertOk()
+        ->assertSee('Copied from')
+        ->assertSee('Public Copy Deck (Copy)')
+        ->assertSee('Copy Main Card')
+        ->assertViewHas('copySource', fn (Deck $source) => $source->is($deck))
+        ->assertViewHas('initialCards', function (array $cards) use ($main, $extra) {
+            return count($cards) === 2
+                && $cards[0]['card_id'] === $main->id
+                && $cards[0]['card_role'] === 'main'
+                && $cards[0]['quantity'] === 2
+                && $cards[1]['card_id'] === $extra->id
+                && $cards[1]['card_role'] === 'extra';
+        });
+
+    expect(Deck::query()->where('user_id', $user->id)->count())->toBe(0);
+
+    $private = Deck::create([
+        'user_id' => $owner->id,
+        'name' => 'Private Copy Deck',
+        'slug' => 'private-copy-deck',
+        'archetype_id' => $archetype->id,
+        'difficulty' => 'beginner',
+        'is_active' => true,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('builder.copy', $private))
+        ->assertNotFound();
 });
 
 test('users cannot edit update or delete decks owned by other users', function () {

@@ -123,7 +123,18 @@ class YdkDeckImporter
         return $this->importSections($this->parseYdke($link), $attributes);
     }
 
-    protected function importSections(array $sections, array $attributes): array
+    public function resolveEntries(string $input): array
+    {
+        $input = trim($input);
+
+        $sections = stripos($input, 'ydke://') !== false
+            ? $this->parseYdke($input)
+            : $this->parse($input);
+
+        return $this->resolveEntriesFromSections($sections);
+    }
+
+    protected function resolveSections(array $sections): array
     {
         $ids = collect($sections)
             ->flatMap(fn (array $items) => array_keys($items))
@@ -153,8 +164,56 @@ class YdkDeckImporter
             }
         }
 
-        $missingIds = $stillMissingIds;
+        return [
+            'cards' => $cards,
+            'missing_ids' => $stillMissingIds,
+            'imported_ids' => $importedIds,
+        ];
+    }
 
+    protected function resolveEntriesFromSections(array $sections): array
+    {
+        $resolved = $this->resolveSections($sections);
+
+        $cards = Card::query()
+            ->whereIn('id', $resolved['cards']->values()->all())
+            ->get()
+            ->keyBy('id');
+
+        $entries = [];
+
+        foreach ($sections as $role => $items) {
+            foreach ($items as $ygoprodeckId => $quantity) {
+                $cardId = $resolved['cards']->get($ygoprodeckId);
+                $card = $cardId ? $cards->get($cardId) : null;
+
+                if (! $card) {
+                    continue;
+                }
+
+                $entries[] = [
+                    'card_id' => $card->id,
+                    'card_role' => $role,
+                    'quantity' => (int) $quantity,
+                    'name' => $card->name,
+                    'type' => $card->type,
+                    'genesys_points' => (int) $card->genesys_points,
+                    'image_path' => $card->image_path,
+                ];
+            }
+        }
+
+        return [
+            'entries' => $entries,
+            'missing_ids' => $resolved['missing_ids'],
+            'imported_ids' => $resolved['imported_ids'],
+        ];
+    }
+
+    protected function importSections(array $sections, array $attributes): array
+    {
+        $resolved = $this->resolveSections($sections);
+        $cards = $resolved['cards'];
         $attached = 0;
 
         $deck = DB::transaction(function () use ($sections, $attributes, $cards, &$attached) {
@@ -203,8 +262,8 @@ class YdkDeckImporter
 
         return [
             'deck' => $deck,
-            'missing_ids' => $missingIds,
-            'imported_ids' => $importedIds,
+            'missing_ids' => $resolved['missing_ids'],
+            'imported_ids' => $resolved['imported_ids'],
             'attached' => $attached,
         ];
     }

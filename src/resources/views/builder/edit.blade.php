@@ -8,12 +8,17 @@
     $selectClass = $inputClass . ' appearance-none cursor-pointer pr-11';
     $optionClass = 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white';
     $labelClass = 'block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2';
+    $copySource = $copySource ?? null;
+    $currentArchetype = old('archetype_id', $deck->archetype_id ?? $copySource?->archetype_id ?? '');
+    $currentDifficulty = old('difficulty', $deck->difficulty ?? $copySource?->difficulty ?? 'beginner');
 @endphp
 
 <script>
     window.deckBuilderConfig = {
         cards: @js($initialCards),
         cardsUrl: @js(route('builder.cards')),
+        importUrl: @js(route('builder.import')),
+        csrfToken: @js(csrf_token()),
         ydke: @js($ydke),
     };
 </script>
@@ -41,6 +46,14 @@
             </p>
         </div>
     </div>
+
+    @if($copySource)
+        <div class="mb-6 rounded-md border border-emerald-300 dark:border-emerald-700/50 bg-emerald-50 dark:bg-emerald-950/30 px-5 py-4 shadow-md">
+            <p class="text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                Copied from <span class="font-black">{{ $copySource->name }}</span>. Review the deck below, then save it to your account.
+            </p>
+        </div>
+    @endif
 
     @if($deck)
         @php
@@ -121,6 +134,44 @@
         </div>
     @endif
 
+    <div class="mb-6 rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-5 shadow-md">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">Import .YDK/YDKE</h2>
+                <p class="mt-1 text-xs font-bold text-zinc-500">
+                    Paste .YDK content or a ydke:// link, or load a .YDK file. Importing replaces the cards currently in the builder.
+                </p>
+            </div>
+            <label class="inline-flex cursor-pointer items-center justify-center rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-2 text-xs font-bold text-zinc-900 dark:text-white transition-colors">
+                Load .YDK File
+                <input type="file" accept=".ydk,text/plain" class="hidden" x-on:change="loadYdkFile($event)">
+            </label>
+        </div>
+        <textarea
+            x-model="importPayload"
+            rows="3"
+            placeholder="#main&#10;12345678&#10;...&#10;&#10;or ydke://..."
+            class="{{ $inputClass }} mt-4 font-mono text-xs"
+        ></textarea>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+            <button
+                type="button"
+                x-on:click="importDeck()"
+                :disabled="importing"
+                class="rounded-md bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-200 disabled:opacity-40 disabled:cursor-not-allowed px-5 py-2.5 text-xs font-black transition-colors"
+            >
+                <span x-text="importing ? 'Importing...' : 'Import Into Builder'">Import Into Builder</span>
+            </button>
+            <span
+                x-show="importMessage"
+                x-cloak
+                class="text-xs font-bold"
+                :class="importError ? 'text-red-600 dark:text-red-400' : 'text-green-700 dark:text-green-400'"
+                x-text="importMessage"
+            ></span>
+        </div>
+    </div>
+
     <form
         method="POST"
         action="{{ $deck ? route('builder.update', $deck) : route('builder.store') }}"
@@ -138,7 +189,7 @@
                     <input
                         type="text"
                         name="name"
-                        value="{{ old('name', $deck->name ?? '') }}"
+                        value="{{ old('name', $deck->name ?? ($copySource ? $copySource->name . ' (Copy)' : '')) }}"
                         placeholder="Enter deck name..."
                         required
                         class="{{ $inputClass }}"
@@ -151,7 +202,7 @@
                         <select name="archetype_id" required class="{{ $selectClass }}">
                             <option value="" class="{{ $optionClass }}">Select Archetype</option>
                             @foreach($archetypes as $archetype)
-                                <option value="{{ $archetype->id }}" class="{{ $optionClass }}" @selected((int) old('archetype_id', $deck->archetype_id ?? '') === $archetype->id)>
+                                <option value="{{ $archetype->id }}" class="{{ $optionClass }}" @selected((int) $currentArchetype === $archetype->id)>
                                     {{ $archetype->name }}
                                 </option>
                             @endforeach
@@ -166,9 +217,9 @@
                     <label class="{{ $labelClass }}">Difficulty</label>
                     <div class="relative">
                         <select name="difficulty" required class="{{ $selectClass }}">
-                            <option value="beginner" class="{{ $optionClass }}" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'beginner')>Beginner</option>
-                            <option value="intermediate" class="{{ $optionClass }}" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'intermediate')>Intermediate</option>
-                            <option value="advanced" class="{{ $optionClass }}" @selected(old('difficulty', $deck->difficulty ?? 'beginner') === 'advanced')>Advanced</option>
+                            <option value="beginner" class="{{ $optionClass }}" @selected($currentDifficulty === 'beginner')>Beginner</option>
+                            <option value="intermediate" class="{{ $optionClass }}" @selected($currentDifficulty === 'intermediate')>Intermediate</option>
+                            <option value="advanced" class="{{ $optionClass }}" @selected($currentDifficulty === 'advanced')>Advanced</option>
                         </select>
                         <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
@@ -183,7 +234,7 @@
                         rows="3"
                         placeholder="Optional deck description..."
                         class="{{ $inputClass }}"
-                    >{{ old('description', $deck->description ?? '') }}</textarea>
+                    >{{ old('description', $deck->description ?? $copySource?->description ?? '') }}</textarea>
                 </div>
             </div>
         </div>

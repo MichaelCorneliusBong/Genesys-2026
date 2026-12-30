@@ -7,6 +7,8 @@ use App\Models\Card;
 use App\Models\Deck;
 use App\Services\DeckValidator;
 use App\Services\YdkDeckExporter;
+use App\Services\YdkDeckImporter;
+use InvalidArgumentException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +37,7 @@ class DeckBuilderController extends Controller
             'archetypes' => Archetype::orderBy('name')->get(),
             'initialCards' => $this->initialCards(null),
             'ydke' => null,
+            'copySource' => null,
         ]);
     }
 
@@ -49,6 +52,57 @@ class DeckBuilderController extends Controller
             'archetypes' => Archetype::orderBy('name')->get(),
             'initialCards' => $this->initialCards($deck),
             'ydke' => $exporter->toYdke($deck),
+            'copySource' => null,
+        ]);
+    }
+
+    public function copy(Request $request, Deck $deck): View
+    {
+        abort_unless($deck->canBeViewedBy($request->user()), 404);
+
+        $deck->load(['archetype', 'cards']);
+
+        return view('builder.edit', [
+            'deck' => null,
+            'archetypes' => Archetype::orderBy('name')->get(),
+            'initialCards' => $this->initialCards(null, $deck),
+            'ydke' => null,
+            'copySource' => $deck,
+        ]);
+    }
+
+    public function import(Request $request, YdkDeckImporter $importer): JsonResponse
+    {
+        $validated = $request->validate([
+            'payload' => ['required', 'string', 'max:500000'],
+        ]);
+
+        try {
+            $result = $importer->resolveEntries($validated['payload']);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json([
+                'message' => $exception->getMessage(),
+            ], 422);
+        }
+
+        if (count($result['entries']) === 0) {
+            return response()->json([
+                'message' => 'No cards could be imported. Check the .YDK content or ydke:// link.',
+                'missing_ids' => $result['missing_ids'],
+            ], 422);
+        }
+
+        $cardCount = collect($result['entries'])->sum('quantity');
+        $message = "Imported {$cardCount} cards into the builder.";
+
+        if (count($result['missing_ids']) > 0) {
+            $message .= ' Missing card IDs: ' . implode(', ', $result['missing_ids']) . '.';
+        }
+
+        return response()->json([
+            'message' => $message,
+            'entries' => $result['entries'],
+            'missing_ids' => $result['missing_ids'],
         ]);
     }
 
@@ -258,7 +312,7 @@ class DeckBuilderController extends Controller
         return $slug;
     }
 
-    protected function initialCards(?Deck $deck): array
+    protected function initialCards(?Deck $deck, ?Deck $source = null): array
     {
         $oldCards = old('cards');
 
@@ -266,11 +320,13 @@ class DeckBuilderController extends Controller
             return $this->hydrateEntries($oldCards);
         }
 
-        if (! $deck) {
+        $source ??= $deck;
+
+        if (! $source) {
             return [];
         }
 
-        return $deck->cards
+        return $source->cards
             ->map(fn (Card $card) => [
                 'card_id' => $card->id,
                 'card_role' => $card->pivot->card_role,

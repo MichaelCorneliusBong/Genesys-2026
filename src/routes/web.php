@@ -77,6 +77,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/deck-builder/create', [DeckBuilderController::class, 'create'])
         ->name('builder.create');
 
+    Route::get('/deck-builder/copy/{deck:slug}', [DeckBuilderController::class, 'copy'])
+        ->name('builder.copy');
+
+    Route::post('/deck-builder/import', [DeckBuilderController::class, 'import'])
+        ->name('builder.import');
+
     Route::post('/deck-builder', [DeckBuilderController::class, 'store'])
         ->name('builder.store');
 
