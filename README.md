@@ -54,8 +54,9 @@ Tournament decks · Card points · Guides · Tier lists · Points quiz
 Available at `/admin`, built with **Filament**:
 
 - 15 resources and 2 dashboard widgets
-- Full CRUD for archetypes, decks (with card and guide relation managers), cards, guides, articles, tier lists, bookmarks, quiz history, releases, activity logs, users and permissions
+- Full CRUD for archetypes, decks (with card and guide relation managers), cards, guides, articles, tier lists, bookmarks, quiz history, releases, activity logs and users
 - **Approval** page to review published user decks and approve or reject them
+- **Security** page under Roles with warnings for brute-force attempts (5 failed OTP codes or 5 failed logins) and a mark-as-resolved action
 - Role (Admin, User) and permission management with **Filament Shield** (90 permissions)
 - Activity logging, themes, light/dark switch, custom login wallpaper and profile editing
 
@@ -190,7 +191,8 @@ docker compose up -d --build api nginx
 - For production, set `APP_DEBUG=false` and `MAIL_MAILER=smtp` so OTP codes are emailed instead of written to the log.
 - Login, register and OTP routes are rate-limited. OTP codes are stored hashed and expire after 5 minutes or 5 incorrect attempts.
 - Private and pending decks are visible only to the owner and admins. Only approved decks are public, bookmarkable and copyable.
-- Run `php artisan migrate` after pulling new migrations, including deck approval fields and `otp_attempts`.
+- Security warnings are recorded on 5 failed OTP codes (login, register, password reset) or 5 failed login attempts within 10 minutes, then shown under **Administration → Security**.
+- Run `php artisan migrate` after pulling new migrations, including deck approval fields, `otp_attempts` and `security_warnings`.
 
 ---
 

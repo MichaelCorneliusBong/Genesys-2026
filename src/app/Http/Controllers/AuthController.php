@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SecurityWarning;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\LoginOtpMail;
 use Illuminate\Support\Facades\Hash;
@@ -35,6 +37,25 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials)) {
 
+            $key = 'failed_login:' . Str::lower($request->email) . '|' . $request->ip();
+
+            Cache::add($key, 0, now()->addMinutes(10));
+
+            $attempts = Cache::increment($key);
+
+            if ($attempts >= 5) {
+
+                SecurityWarning::report(
+                    'failed_login_brute_force',
+                    null,
+                    $request->email,
+                    "5 failed login attempts within 10 minutes for {$request->email}."
+                );
+
+                Cache::forget($key);
+
+            }
+
             return back()->withErrors([
 
                 'email' => 'Email or password is incorrect.'
@@ -42,6 +63,8 @@ class AuthController extends Controller
             ]);
 
         }
+
+        Cache::forget('failed_login:' . Str::lower($request->email) . '|' . $request->ip());
 
         $user = Auth::user();
 
@@ -202,6 +225,18 @@ class AuthController extends Controller
 
                 if ($attempts >= 5) {
 
+                    $resetEmail = session('password_reset_email');
+                    $resetUser = session('password_reset_user')
+                        ? User::find(session('password_reset_user'))
+                        : null;
+
+                    SecurityWarning::report(
+                        'password_reset_otp_brute_force',
+                        $resetUser,
+                        $resetEmail,
+                        "5 incorrect password reset OTP attempts for {$resetEmail}. OTP code cleared."
+                    );
+
                     session()->forget([
                         'otp_type',
                         'password_reset_user',
@@ -278,6 +313,15 @@ class AuthController extends Controller
                 $attempts++;
 
                 if ($attempts >= 5) {
+
+                    $pendingEmail = session('pending_register.email');
+
+                    SecurityWarning::report(
+                        'register_otp_brute_force',
+                        null,
+                        $pendingEmail,
+                        "5 incorrect registration OTP attempts for {$pendingEmail}. OTP code cleared."
+                    );
 
                     session()->forget([
                         'otp_type',
@@ -375,6 +419,13 @@ class AuthController extends Controller
             $attempts = (int) $user->otp_attempts + 1;
 
             if ($attempts >= 5) {
+
+                SecurityWarning::report(
+                    'login_otp_brute_force',
+                    $user,
+                    $user->email,
+                    "5 incorrect login OTP attempts for {$user->email}. OTP code cleared."
+                );
 
                 $user->update([
 
