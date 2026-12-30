@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         'otp_code',
         'otp_expires_at',
         'otp_attempts',
+        'theme_preference',
     ];
 
     /**

@@ -8,7 +8,6 @@ use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
-use Illuminate\Database\Eloquent\Builder;
 
 class MostBookmarkedDecksWidget extends TableWidget
 {
@@ -18,21 +17,19 @@ class MostBookmarkedDecksWidget extends TableWidget
 
     protected int|string|array $columnSpan = 2;
 
-    protected function getTableQuery(): Builder
-    {
-        return Deck::query()
-            ->withCount('bookmarks')
-            ->with('archetype')
-            ->where('approval_status', Deck::STATUS_APPROVED)
-            ->where('is_active', true)
-            ->whereHas('bookmarks')
-            ->orderByDesc('bookmarks_count')
-            ->limit(5);
-    }
-
     public function table(Table $table): Table
     {
         return $table
+            ->query(
+                Deck::query()
+                    ->withCount('bookmarks')
+                    ->with('archetype')
+                    ->where('approval_status', Deck::STATUS_APPROVED)
+                    ->where('is_active', true)
+                    ->whereHas('bookmarks')
+                    ->orderByDesc('bookmarks_count')
+                    ->limit(5)
+            )
             ->heading('Most Bookmarked Decks')
             ->paginated(false)
             ->columns([

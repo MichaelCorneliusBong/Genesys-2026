@@ -4,17 +4,62 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 
 Alpine.store('theme', {
+    mode: document.documentElement.dataset.themePreference || 'system',
     dark: document.documentElement.classList.contains('dark'),
 
-    toggle() {
-        this.dark = !this.dark;
+    apply() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        this.dark = this.mode === 'system' ? prefersDark : this.mode === 'dark';
 
         document.documentElement.classList.toggle('dark', this.dark);
         document.documentElement.style.colorScheme = this.dark ? 'dark' : 'light';
+        document.documentElement.dataset.themePreference = this.mode;
+    },
 
+    setMode(mode) {
+        this.mode = ['system', 'light', 'dark'].includes(mode) ? mode : 'system';
+        this.apply();
+
+        localStorage.setItem('themeMode', this.mode);
         localStorage.setItem('theme', this.dark ? 'dark' : 'light');
+
+        if (document.documentElement.dataset.authenticated === '1') {
+            const token = document.querySelector('meta[name="csrf-token"]')?.content;
+
+            fetch('/profile/theme', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': token,
+                },
+                body: JSON.stringify({ theme: this.mode }),
+            }).catch(() => {});
+        }
+    },
+
+    toggle() {
+        this.setMode(this.dark ? 'light' : 'dark');
     },
 });
+
+Alpine.store('theme').apply();
+
+if (window.matchMedia) {
+    const themeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+    const syncSystemTheme = () => {
+        if (Alpine.store('theme').mode === 'system') {
+            Alpine.store('theme').apply();
+        }
+    };
+
+    if (themeMedia.addEventListener) {
+        themeMedia.addEventListener('change', syncSystemTheme);
+    } else if (themeMedia.addListener) {
+        themeMedia.addListener(syncSystemTheme);
+    }
+}
 
 Alpine.data('quizForm', () => ({
     attempted: false,

@@ -9,13 +9,34 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
+    @php
+        $themePreference = auth()->check()
+            ? (auth()->user()->theme_preference ?? 'system')
+            : null;
+    @endphp
+
     {{-- Apply the saved theme before first paint to avoid a flash of the wrong mode --}}
     <script>
         (function () {
-            var stored = localStorage.getItem('theme');
-            var dark = stored ? stored === 'dark' : true;
+            var authenticated = @json(auth()->check());
+            var serverPreference = @json($themePreference);
+            var storedMode = localStorage.getItem('themeMode');
+            var legacyTheme = localStorage.getItem('theme');
+            var mode = authenticated
+                ? (serverPreference || storedMode || 'system')
+                : (storedMode || legacyTheme || 'system');
+
+            if (['system', 'light', 'dark'].indexOf(mode) === -1) {
+                mode = 'system';
+            }
+
+            var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var dark = mode === 'system' ? prefersDark : mode === 'dark';
+
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            document.documentElement.dataset.themePreference = mode;
+            document.documentElement.dataset.authenticated = authenticated ? '1' : '0';
         })();
     </script>
 

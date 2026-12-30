@@ -101,6 +101,24 @@
                     </div>
                 </div>
 
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2">Theme Preference</label>
+                        <x-ui-select
+                            name="theme_preference"
+                            :options="[
+                                ['value' => 'system', 'label' => 'System (Auto)'],
+                                ['value' => 'light', 'label' => 'Light'],
+                                ['value' => 'dark', 'label' => 'Dark'],
+                            ]"
+                            :value="old('theme_preference', $user->theme_preference ?? 'system')"
+                            placeholder="Select Theme"
+                            size="large"
+                        />
+                        <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">System follows your device light or dark mode automatically.</p>
+                    </div>
+                </div>
+
                 <div class="pt-4">
                     <button class="rounded-md bg-red-600 hover:bg-red-500 transition px-8 py-3 font-bold text-white shadow-lg shadow-red-900/15 dark:shadow-red-950/30">
                         Save Changes
