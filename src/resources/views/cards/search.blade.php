@@ -142,6 +142,7 @@
                         src="{{ $card->image_path }}"
                         title="{{ $card->name }}"
                         loading="lazy"
+                        decoding="async"
                         class="w-full rounded border border-zinc-300 dark:border-zinc-700 group-hover:border-red-500 transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-red-900/20 dark:hover:shadow-red-950/50 cursor-pointer">
                     </a>
                 </div>

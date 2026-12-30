@@ -59,13 +59,32 @@ class YgoProDeckService
             return null;
         }
 
-        $filename = Str::slug($cardName) . '.jpg';
+        $image = @imagecreatefromstring($response->body());
+
+        if ($image === false) {
+            return null;
+        }
+
+        if (function_exists('imagepalettetotruecolor')) {
+            imagepalettetotruecolor($image);
+        }
+
+        ob_start();
+        imagewebp($image, null, 82);
+        $contents = ob_get_clean();
+        imagedestroy($image);
+
+        if ($contents === false || $contents === '') {
+            return null;
+        }
+
+        $filename = Str::slug($cardName) . '.webp';
 
         $path = "cards/{$filename}";
 
         Storage::disk('public')->put(
             $path,
-            $response->body()
+            $contents
         );
 
         return $path;

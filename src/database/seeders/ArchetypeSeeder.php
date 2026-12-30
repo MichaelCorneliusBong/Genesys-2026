@@ -31,6 +31,26 @@ class ArchetypeSeeder extends Seeder
                 'slug' => 'mimighoul',
             ],
 
+            [
+                'name' => 'Dark Magician',
+                'slug' => 'dark-magician',
+            ],
+
+            [
+                'name' => 'Elemental HERO',
+                'slug' => 'elemental-hero',
+            ],
+
+            [
+                'name' => 'Red-Eyes',
+                'slug' => 'red-eyes',
+            ],
+
+            [
+                'name' => 'Stardust',
+                'slug' => 'stardust',
+            ],
+
         ]);
     }
 }

@@ -79,7 +79,7 @@ class SyncCardPool extends Command
                 ?? null;
 
             $filename =
-                Str::slug($card['name']) . '.jpg';
+                Str::slug($card['name']) . '.webp';
 
             $existingImagePath =
                 "cards/{$filename}";

@@ -24,7 +24,7 @@
                 <div class="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-red-500/50 rounded-bl-sm"></div>
                 <div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-red-500/50 rounded-br-sm"></div>
 
-                <img src="{{ $card->image_path }}" alt="{{ $card->name }}" class="w-full max-w-sm rounded border border-zinc-300 dark:border-zinc-700 shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+                <img src="{{ $card->image_path }}" alt="{{ $card->name }}" loading="lazy" decoding="async" class="w-full max-w-sm rounded border border-zinc-300 dark:border-zinc-700 shadow-[0_0_20px_rgba(0,0,0,0.5)]">
             </div>
         </div>
 

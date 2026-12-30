@@ -264,7 +264,7 @@
 
                         <template x-for="card in results" :key="card.id">
                             <div class="flex items-center gap-3 rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-2">
-                                <img :src="card.image_path" :alt="card.name" class="w-10 h-14 object-cover rounded shrink-0" loading="lazy">
+                                <img :src="card.image_path" :alt="card.name" class="w-10 h-14 object-cover rounded shrink-0" loading="lazy" decoding="async">
                                 <div class="min-w-0 flex-1">
                                     <p class="text-xs font-bold text-zinc-900 dark:text-white truncate" x-text="card.name"></p>
                                     <p class="text-[10px] font-bold text-zinc-500 truncate" x-text="card.type || 'Unknown Type'"></p>
@@ -352,7 +352,7 @@
                         <div class="space-y-2">
                             <template x-for="entry in entriesFor(section.key)" :key="entry.key">
                                 <div class="flex flex-wrap items-center gap-3 rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3">
-                                    <img :src="entry.image_path" :alt="entry.name" class="w-10 h-14 object-cover rounded shrink-0">
+                                    <img :src="entry.image_path" :alt="entry.name" class="w-10 h-14 object-cover rounded shrink-0" loading="lazy" decoding="async">
                                     <div class="min-w-0 flex-1">
                                         <p class="text-sm font-bold text-zinc-900 dark:text-white truncate" x-text="entry.name"></p>
                                         <p class="text-[10px] font-bold text-zinc-500">

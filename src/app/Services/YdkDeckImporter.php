@@ -282,7 +282,7 @@ class YdkDeckImporter
         $localImage = null;
 
         if ($imageUrl) {
-            $existingImagePath = 'cards/' . Str::slug($data['name']) . '.jpg';
+            $existingImagePath = 'cards/' . Str::slug($data['name']) . '.webp';
 
             if (Storage::disk('public')->exists($existingImagePath)) {
                 $localImage = $existingImagePath;

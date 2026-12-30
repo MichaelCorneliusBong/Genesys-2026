@@ -57,6 +57,8 @@
                                 <img
                                     src="{{ $item->featuredCard->image_path }}"
                                     alt="{{ $item->featuredCard->name }}"
+                                    loading="lazy"
+                                    decoding="async"
                                     class="h-10 w-10 rounded object-cover"
                                 >
                             @else

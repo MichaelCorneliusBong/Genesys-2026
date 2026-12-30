@@ -72,7 +72,7 @@
                                 <div class="flex items-center gap-5">
                                     @if($item->featuredCard)
                                         <div class="shrink-0">
-                                            <img src="{{ $item->featuredCard->image_path }}" class="w-16 sm:w-20 rounded shadow-md border border-zinc-300 dark:border-zinc-700 group-hover:border-red-500 group-hover:scale-105 transition-all duration-300">
+                                            <img src="{{ $item->featuredCard->image_path }}" loading="lazy" decoding="async" class="w-16 sm:w-20 rounded shadow-md border border-zinc-300 dark:border-zinc-700 group-hover:border-red-500 group-hover:scale-105 transition-all duration-300">
                                         </div>
                                     @endif
 
