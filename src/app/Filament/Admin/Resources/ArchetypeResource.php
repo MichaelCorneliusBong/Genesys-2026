@@ -21,7 +21,7 @@ class ArchetypeResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-squares-2x2';
 
-    protected static ?string $navigationGroup = 'Genesys';
+    protected static ?string $navigationGroup = 'GenesysMeta';
 
     protected static ?int $navigationSort = 1;
 

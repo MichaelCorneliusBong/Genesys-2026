@@ -17,7 +17,7 @@ class TierListResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-trophy';
 
-    protected static ?string $navigationGroup = 'Genesys';
+    protected static ?string $navigationGroup = 'GenesysMeta';
 
     protected static ?int $navigationSort = 6;
 

@@ -17,7 +17,7 @@ class ArticleResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-newspaper';
 
-    protected static ?string $navigationGroup = 'Genesys';
+    protected static ?string $navigationGroup = 'GenesysMeta';
 
     protected static ?int $navigationSort = 5;
 

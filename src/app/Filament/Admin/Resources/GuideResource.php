@@ -25,7 +25,7 @@ class GuideResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-book-open';
 
-    protected static ?string $navigationGroup = 'Genesys';
+    protected static ?string $navigationGroup = 'GenesysMeta';
 
     protected static ?int $navigationSort = 4;
 

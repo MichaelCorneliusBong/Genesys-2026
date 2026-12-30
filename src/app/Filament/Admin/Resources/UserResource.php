@@ -11,6 +11,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserResource extends Resource
 {
@@ -37,7 +38,7 @@ class UserResource extends Resource
     public static function getGlobalSearchResultDetails(Model $record): array
     {
         return [
-            'Role' => $record->roles->pluck('name')->implode(', '),
+            'Role' => $record->roles->map(fn (string $name): string => Str::headline($name))->implode(', '),
             'Email' => $record->email,
         ];
     }
@@ -88,6 +89,7 @@ class UserResource extends Resource
                             ->required()
                             ->multiple()
                             ->relationship('roles', 'name')
+                            ->getOptionLabelFromRecordUsing(fn (Model $record): string => Str::headline($record->name))
                             ->label('Roles'),
                     ])
                     ->columns(1),
@@ -100,6 +102,7 @@ class UserResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('id')
+                    ->label('ID')
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('name')

@@ -16,7 +16,7 @@ class AppReleaseResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-arrow-down-tray';
 
-    protected static ?string $navigationGroup = 'Genesys';
+    protected static ?string $navigationGroup = 'GenesysMeta';
 
     protected static ?int $navigationSort = 7;
 

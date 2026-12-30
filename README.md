@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐉 Genesys Meta
+# 🐉 GenesysMeta
 
 ### The community hub for the **Yu-Gi-Oh! Genesys** format
 
@@ -16,7 +16,7 @@ Tournament decks · Card points · Guides · Tier lists · Points quiz
 
 ## 📖 About
 
-**Genesys Meta** is a web platform for players of the **Genesys** format of Yu-Gi-Oh!, where every card carries a point value and decks are built within a points budget. The site gathers everything a player needs in one place: top tournament decklists, a searchable card database with Genesys points, strategy guides, news, tier lists, and a quiz to train your point knowledge.
+**GenesysMeta** is a web platform for players of the **Genesys** format of Yu-Gi-Oh!, where every card carries a point value and decks are built within a points budget. The site gathers everything a player needs in one place: top tournament decklists, a searchable card database with Genesys points, strategy guides, news, tier lists, a private deck builder, and a quiz to train your point knowledge.
 
 > 🎓 Built as a capstone project at **Universitas Esa Unggul** (Informatics Engineering).
 > Planning documents (PRD, BRD, capstone report, in Indonesian) are in [`docs/`](docs/).
@@ -30,19 +30,22 @@ Tournament decks · Card points · Guides · Tier lists · Points quiz
 | | Feature | Route |
 |:-:|---|---|
 | 🏠 | Home page | `/` |
-| 🗂️ | Archetypes: Blue-Eyes, Radiant Typhoon, Voiceless Voice, Mimighoul | `/decks` |
+| 🗂️ | Archetypes: Blue-Eyes, Radiant Typhoon, Voiceless Voice, Mimighoul, Dark Magician, Elemental HERO, Red-Eyes, Stardust | `/decks` |
 | 🃏 | Tournament decks per archetype, with full card lists | `/decks/{archetype}` · `/deck/{slug}` |
 | 📘 | Strategy guides | `/guides` · `/guides/{slug}` |
 | 📰 | Articles and news | `/articles` · `/articles/{slug}` |
 | 🏆 | Tier lists with archetypes and featured cards | `/tier-lists` · `/tier-lists/{id}` |
-| 🔍 | Card database search with Genesys points | `/cards/search` · `/cards/{card}` |
+| 🔍 | Card database search with Genesys points (200-card pool) | `/cards/search` · `/cards/{card}` |
 
 ### 👤 For members
 
 | | Feature | Details |
 |:-:|---|---|
 | 🔐 | **Secure login** | Password check followed by a 6-digit **email OTP** (valid for 5 minutes) |
-| 🔖 | **Bookmarks** | Save and remove favorite decks at `/bookmarks` |
+| 🛠️ | **Deck Builder** | Build and edit private decks at `/deck-builder`, then publish them for admin approval |
+| 📤 | **YDK/YDKE import and export** | Export decks as YDK, import YDK or YDKE text into the builder |
+| 📋 | **Copy public decks** | Copy an approved public deck into your own Deck Builder |
+| 🔖 | **Bookmarks** | Save and remove favorite approved decks at `/bookmarks` |
 | 🧠 | **Points quiz** | 10 random cards, guess each point value, score saved to your history |
 | ⚙️ | **Profile** | Manage your account at `/profile` |
 
@@ -50,9 +53,11 @@ Tournament decks · Card points · Guides · Tier lists · Points quiz
 
 Available at `/admin`, built with **Filament**:
 
-- Full CRUD for archetypes, decks (with card and guide relation managers), cards, guides, articles, tier lists, bookmarks, quiz history and users
-- Role and permission management with **Filament Shield**
-- Activity logging, themes, light/dark switch and profile editing
+- 15 resources and 2 dashboard widgets
+- Full CRUD for archetypes, decks (with card and guide relation managers), cards, guides, articles, tier lists, bookmarks, quiz history, releases, activity logs, users and permissions
+- **Approval** page to review published user decks and approve or reject them
+- Role (Admin, User) and permission management with **Filament Shield** (90 permissions)
+- Activity logging, themes, light/dark switch, custom login wallpaper and profile editing
 
 ---
 
@@ -87,7 +92,7 @@ Genesys-2026/
     │   ├── Genesys/CardPool.php   Genesys card list
     │   ├── Http/Controllers/      Auth · Quiz · Profile · ...
     │   ├── Models/                Archetype · Deck · Card · Guide · Article · TierList ...
-    │   └── Services/              YgoProDeckService
+    │   └── Services/              YgoProDeckService · YdkDeckImporter/Exporter
     ├── database/                  Migrations and seeders
     ├── resources/views/           Blade views
     └── routes/web.php
@@ -157,7 +162,7 @@ docker compose up -d --build api nginx
 
 | Role | Email | Password |
 |---|---|---|
-| 👑 Super Admin | `Admin@Gmail.com` | `Admin001` |
+| 👑 Admin | `Admin@Gmail.com` | `Admin001` |
 | 🙂 User | `User@Gmail.com` | `User001` |
 
 > [!WARNING]
@@ -171,7 +176,7 @@ docker compose up -d --build api nginx
 |---|---|
 | `php artisan project:init` | Reset DB, regenerate permissions, reseed ⚠️ **destroys data** |
 | `php artisan project:cache` | Clear and rebuild caches |
-| `php artisan genesys:sync-card-pool` | Sync cards (add `--force` to re-download all) |
+| `php artisan genesys:sync-card-pool` | Sync the 200-card pool and convert images to WebP (add `--force` to re-download all) |
 | `php artisan test` | Run Pest tests |
 | `./vendor/bin/pint` | Fix code style |
 
@@ -184,7 +189,8 @@ docker compose up -d --build api nginx
 - `nginx/ssl/` holds a self-signed certificate for `genesys.test`, for **local development only**.
 - For production, set `APP_DEBUG=false` and `MAIL_MAILER=smtp` so OTP codes are emailed instead of written to the log.
 - Login, register and OTP routes are rate-limited. OTP codes are stored hashed and expire after 5 minutes or 5 incorrect attempts.
-- Run `php artisan migrate` after pulling the new `otp_attempts` migration.
+- Private and pending decks are visible only to the owner and admins. Only approved decks are public, bookmarkable and copyable.
+- Run `php artisan migrate` after pulling new migrations, including deck approval fields and `otp_attempts`.
 
 ---
 
