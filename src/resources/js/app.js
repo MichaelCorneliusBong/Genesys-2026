@@ -51,6 +51,24 @@ Alpine.data('quizForm', () => ({
     },
 }));
 
+Alpine.data('uiSelect', (config = {}) => ({
+    open: false,
+    value: String(config.value ?? ''),
+    options: config.options || [],
+    placeholder: config.placeholder || 'Select',
+
+    get label() {
+        const match = this.options.find((option) => option.value === this.value);
+
+        return match ? match.label : this.placeholder;
+    },
+
+    choose(value) {
+        this.value = String(value);
+        this.open = false;
+    },
+}));
+
 Alpine.data('deckBuilder', (config = {}) => ({
     entries: [],
     sections: [
@@ -77,6 +95,15 @@ Alpine.data('deckBuilder', (config = {}) => ({
         }));
 
         this.searchCards();
+    },
+
+    autoGrow(el) {
+        if (!el) {
+            return;
+        }
+
+        el.style.height = 'auto';
+        el.style.height = `${el.scrollHeight}px`;
     },
 
     countRole(role) {

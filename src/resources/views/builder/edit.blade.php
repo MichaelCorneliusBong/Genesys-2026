@@ -5,12 +5,16 @@
 
 @php
     $inputClass = 'w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-500 outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all';
-    $selectClass = $inputClass . ' appearance-none cursor-pointer pr-11';
-    $optionClass = 'bg-white text-zinc-900 dark:bg-zinc-900 dark:text-white';
     $labelClass = 'block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2';
     $copySource = $copySource ?? null;
     $currentArchetype = old('archetype_id', $deck->archetype_id ?? $copySource?->archetype_id ?? '');
     $currentDifficulty = old('difficulty', $deck->difficulty ?? $copySource?->difficulty ?? 'beginner');
+    $archetypeOptions = $archetypes->map(fn ($archetype) => ['value' => (string) $archetype->id, 'label' => $archetype->name])->values()->all();
+    $difficultyOptions = [
+        ['value' => 'beginner', 'label' => 'Beginner'],
+        ['value' => 'intermediate', 'label' => 'Intermediate'],
+        ['value' => 'advanced', 'label' => 'Advanced'],
+    ];
 @endphp
 
 <script>
@@ -138,9 +142,6 @@
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div>
                 <h2 class="text-lg font-black text-zinc-900 dark:text-white uppercase tracking-tight">Import .YDK/YDKE</h2>
-                <p class="mt-1 text-xs font-bold text-zinc-500">
-                    Paste .YDK content or a ydke:// link, or load a .YDK file. Importing replaces the cards currently in the builder.
-                </p>
             </div>
             <label class="inline-flex cursor-pointer items-center justify-center rounded border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 px-4 py-2 text-xs font-bold text-zinc-900 dark:text-white transition-colors">
                 Load .YDK File
@@ -149,9 +150,10 @@
         </div>
         <textarea
             x-model="importPayload"
+            x-init="$nextTick(() => autoGrow($el)); $watch('importPayload', () => $nextTick(() => autoGrow($el)))"
+            x-on:input="autoGrow($el)"
             rows="3"
-            placeholder="#main&#10;12345678&#10;...&#10;&#10;or ydke://..."
-            class="{{ $inputClass }} mt-4 font-mono text-xs"
+            class="{{ $inputClass }} mt-4 font-mono text-xs resize-none overflow-hidden"
         ></textarea>
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <button
@@ -198,32 +200,69 @@
 
                 <div>
                     <label class="{{ $labelClass }}">Archetype</label>
-                    <div class="relative">
-                        <select name="archetype_id" required class="{{ $selectClass }}">
-                            <option value="" class="{{ $optionClass }}">Select Archetype</option>
-                            @foreach($archetypes as $archetype)
-                                <option value="{{ $archetype->id }}" class="{{ $optionClass }}" @selected((int) $currentArchetype === $archetype->id)>
-                                    {{ $archetype->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
+                    <div
+                        class="relative"
+                        x-data="uiSelect({ value: @js((string) $currentArchetype), options: @js($archetypeOptions), placeholder: 'Select Archetype' })"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape="open = false"
+                    >
+                        <input type="hidden" name="archetype_id" :value="value">
+                        <button
+                            type="button"
+                            x-on:click="open = !open"
+                            class="{{ $inputClass }} flex cursor-pointer items-center justify-between gap-3 text-left"
+                            :class="open ? 'border-red-500 ring-1 ring-red-500' : ''"
+                        >
+                            <span x-text="label" :class="value ? '' : 'text-zinc-500'"></span>
+                            <svg class="h-4 w-4 shrink-0 text-zinc-500 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div x-show="open" x-cloak class="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 shadow-lg">
+                            <template x-for="option in options" :key="option.value">
+                                <button
+                                    type="button"
+                                    x-on:click="choose(option.value)"
+                                    class="block w-full rounded px-3 py-2 text-left text-sm font-bold transition-colors"
+                                    :class="option.value === value ? 'bg-red-600 text-white' : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'"
+                                    x-text="option.label"
+                                ></button>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
                 <div>
                     <label class="{{ $labelClass }}">Difficulty</label>
-                    <div class="relative">
-                        <select name="difficulty" required class="{{ $selectClass }}">
-                            <option value="beginner" class="{{ $optionClass }}" @selected($currentDifficulty === 'beginner')>Beginner</option>
-                            <option value="intermediate" class="{{ $optionClass }}" @selected($currentDifficulty === 'intermediate')>Intermediate</option>
-                            <option value="advanced" class="{{ $optionClass }}" @selected($currentDifficulty === 'advanced')>Advanced</option>
-                        </select>
-                        <svg class="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
+                    <div
+                        class="relative"
+                        x-data="uiSelect({ value: @js((string) $currentDifficulty), options: @js($difficultyOptions), placeholder: 'Select Difficulty' })"
+                        x-on:click.outside="open = false"
+                        x-on:keydown.escape="open = false"
+                    >
+                        <input type="hidden" name="difficulty" :value="value">
+                        <button
+                            type="button"
+                            x-on:click="open = !open"
+                            class="{{ $inputClass }} flex cursor-pointer items-center justify-between gap-3 text-left"
+                            :class="open ? 'border-red-500 ring-1 ring-red-500' : ''"
+                        >
+                            <span x-text="label" :class="value ? '' : 'text-zinc-500'"></span>
+                            <svg class="h-4 w-4 shrink-0 text-zinc-500 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div x-show="open" x-cloak class="absolute z-30 mt-2 w-full overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 shadow-lg">
+                            <template x-for="option in options" :key="option.value">
+                                <button
+                                    type="button"
+                                    x-on:click="choose(option.value)"
+                                    class="block w-full rounded px-3 py-2 text-left text-sm font-bold transition-colors"
+                                    :class="option.value === value ? 'bg-red-600 text-white' : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'"
+                                    x-text="option.label"
+                                ></button>
+                            </template>
+                        </div>
                     </div>
                 </div>
 
@@ -231,9 +270,10 @@
                     <label class="{{ $labelClass }}">Description</label>
                     <textarea
                         name="description"
+                        x-init="$nextTick(() => autoGrow($el))"
+                        x-on:input="autoGrow($el)"
                         rows="3"
-                        placeholder="Optional deck description..."
-                        class="{{ $inputClass }}"
+                        class="{{ $inputClass }} resize-none overflow-hidden"
                     >{{ old('description', $deck->description ?? $copySource?->description ?? '') }}</textarea>
                 </div>
             </div>
