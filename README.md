@@ -53,7 +53,7 @@ Tournament decks · Card points · Guides · Tier lists · Points quiz
 
 Available at `/admin`, built with **Filament**:
 
-- 15 resources and 2 dashboard widgets
+- 15 resources and 5 dashboard widgets (stats, activity chart, top archetypes, quiz activity, most bookmarked decks)
 - Full CRUD for archetypes, decks (with card and guide relation managers), cards, guides, articles, tier lists, bookmarks, quiz history, releases, activity logs and users
 - **Approval** page to review published user decks and approve or reject them
 - **Security** page under Roles with warnings for brute-force attempts (5 failed OTP codes or 5 failed logins) and a mark-as-resolved action

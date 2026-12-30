@@ -54,6 +54,7 @@ class UserResource extends Resource
                             ->minLength(2)
                             ->maxLength(255)
                             ->columnSpan('full')
+                            ->hiddenOn('edit')
                             ->required(),
                         Forms\Components\FileUpload::make('avatar_url')
                             ->label('Avatar')

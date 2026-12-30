@@ -161,7 +161,10 @@ Genesys-2026/
     │   │   │   │           └── ListUsers.php
     │   │   │   └── Widgets/
     │   │   │       ├── ActivityChart.php
-    │   │   │       └── StatsOverview.php
+    │   │   │       ├── MostBookmarkedDecksWidget.php
+    │   │   │       ├── QuizActivityChart.php
+    │   │   │       ├── StatsOverview.php
+    │   │   │       └── TopArchetypesWidget.php
     │   │   └── Pages/
     │   │       └── Auth/
     │   │           └── EditProfile.php
@@ -427,7 +430,7 @@ Genesys-2026/
 
 ## 📌 Notes
 
-- **Admin Panel** is served at `/admin` and uses 15 Filament resources plus 2 dashboard widgets.
+- **Admin Panel** is served at `/admin` and uses 15 Filament resources plus 5 dashboard widgets.
 - **Public views** are in `src/resources/views/`, except Filament panel overrides in `src/resources/views/vendor/filament-panels/`.
 - **Card images** are stored in `src/storage/app/public/cards/` and converted to WebP.
 - **GraphQL API** lives in `api/` as a separate FastAPI service.
