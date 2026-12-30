@@ -31,6 +31,7 @@ return new class extends Migration
         DB::table('decks')
             ->whereNotNull('user_id')
             ->update(['approval_status' => 'private']);
+
     }
 
     public function down(): void
@@ -43,5 +44,6 @@ return new class extends Migration
                 'reviewed_at',
             ]);
         });
+
     }
 };

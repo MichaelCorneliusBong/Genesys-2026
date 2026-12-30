@@ -32,6 +32,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->spa()
             ->brandName('GenesysMeta')
+            ->brandLogo(asset('favicon.svg'))
+            ->brandLogoHeight('2.5rem')
             ->favicon(asset('favicon.svg'))
             ->login()
             ->passwordReset()

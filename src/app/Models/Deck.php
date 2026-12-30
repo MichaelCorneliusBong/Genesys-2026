@@ -85,7 +85,7 @@ class Deck extends Model
             return false;
         }
 
-        return $this->user_id === $user->id || $user->hasRole('super_admin');
+        return $this->user_id === $user->id || $user->hasRole('admin');
     }
 
     public function getStatusLabelAttribute(): string

@@ -8,6 +8,23 @@
 
     $filterKeys = ['q', 'type', 'attribute', 'level', 'gp_min', 'gp_max', 'sort'];
     $activeFilters = collect($filterKeys)->filter(fn ($key) => request()->filled($key));
+
+    $typeOptions = collect([['value' => '', 'label' => 'All Types']])
+        ->merge(collect($types)->map(fn ($type) => ['value' => (string) $type, 'label' => (string) $type]))
+        ->values()->all();
+    $attributeOptions = collect([['value' => '', 'label' => 'All Attributes']])
+        ->merge(collect($attributes)->map(fn ($attribute) => ['value' => (string) $attribute, 'label' => (string) $attribute]))
+        ->values()->all();
+    $levelOptions = collect([['value' => '', 'label' => 'Any Level / Rank']])
+        ->merge(collect($levels)->map(fn ($level) => ['value' => (string) $level, 'label' => 'Level / Rank ' . $level]))
+        ->values()->all();
+    $sortOptions = [
+        ['value' => '', 'label' => 'Sort : Type'],
+        ['value' => 'name_asc', 'label' => 'Sort : Name A-Z'],
+        ['value' => 'name_desc', 'label' => 'Sort : Name Z-A'],
+        ['value' => 'gp_desc', 'label' => 'Sort : Highest GP'],
+        ['value' => 'gp_asc', 'label' => 'Sort : Lowest GP'],
+    ];
 @endphp
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
@@ -43,32 +60,11 @@
 
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
 
-            <select name="type" onchange="this.form.submit()" class="{{ $selectClass }}">
-                <option value="">All Types</option>
-                @foreach($types as $type)
-                    <option value="{{ $type }}" @selected(request('type') === $type)>
-                        {{ $type }}
-                    </option>
-                @endforeach
-            </select>
+            <x-ui-select name="type" :options="$typeOptions" :value="request('type', '')" :auto-submit="true" />
 
-            <select name="attribute" onchange="this.form.submit()" class="{{ $selectClass }}">
-                <option value="">All Attributes</option>
-                @foreach($attributes as $attribute)
-                    <option value="{{ $attribute }}" @selected(request('attribute') === $attribute)>
-                        {{ $attribute }}
-                    </option>
-                @endforeach
-            </select>
+            <x-ui-select name="attribute" :options="$attributeOptions" :value="request('attribute', '')" :auto-submit="true" />
 
-            <select name="level" onchange="this.form.submit()" class="{{ $selectClass }}">
-                <option value="">Any Level / Rank</option>
-                @foreach($levels as $level)
-                    <option value="{{ $level }}" @selected((string) request('level') === (string) $level)>
-                        Level / Rank {{ $level }}
-                    </option>
-                @endforeach
-            </select>
+            <x-ui-select name="level" :options="$levelOptions" :value="request('level', '')" :auto-submit="true" />
 
             <input
                 type="number"
@@ -86,13 +82,7 @@
                 placeholder="Max GP"
                 class="{{ $selectClass }}">
 
-            <select name="sort" onchange="this.form.submit()" class="{{ $selectClass }}">
-                <option value="" @selected(! request('sort'))>Sort : Type</option>
-                <option value="name_asc" @selected(request('sort') === 'name_asc')>Sort : Name A-Z</option>
-                <option value="name_desc" @selected(request('sort') === 'name_desc')>Sort : Name Z-A</option>
-                <option value="gp_desc" @selected(request('sort') === 'gp_desc')>Sort : Highest GP</option>
-                <option value="gp_asc" @selected(request('sort') === 'gp_asc')>Sort : Lowest GP</option>
-            </select>
+            <x-ui-select name="sort" :options="$sortOptions" :value="request('sort', '')" :auto-submit="true" />
 
         </div>
 

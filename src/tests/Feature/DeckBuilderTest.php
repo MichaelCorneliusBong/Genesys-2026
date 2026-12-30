@@ -187,7 +187,7 @@ test('saved user decks stay private until published and approved', function () {
 test('admin approves or rejects pending decks from the approval menu', function () {
     $owner = makeBuilderUser('owner-publish@example.com');
     $admin = makeBuilderUser('admin-approval@example.com');
-    $role = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+    $role = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
     $admin->assignRole($role);
 
     $archetype = makeBuilderArchetype();

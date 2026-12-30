@@ -56,6 +56,7 @@ Alpine.data('uiSelect', (config = {}) => ({
     value: String(config.value ?? ''),
     options: config.options || [],
     placeholder: config.placeholder || 'Select',
+    submitOnSelect: Boolean(config.submitOnSelect),
 
     get label() {
         const match = this.options.find((option) => option.value === this.value);
@@ -66,6 +67,11 @@ Alpine.data('uiSelect', (config = {}) => ({
     choose(value) {
         this.value = String(value);
         this.open = false;
+        this.$el.dispatchEvent(new CustomEvent('select-change', { detail: this.value, bubbles: true }));
+
+        if (this.submitOnSelect) {
+            this.$nextTick(() => this.$el.closest('form')?.requestSubmit());
+        }
     },
 }));
 

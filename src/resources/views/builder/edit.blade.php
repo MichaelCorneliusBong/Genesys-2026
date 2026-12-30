@@ -200,70 +200,12 @@
 
                 <div>
                     <label class="{{ $labelClass }}">Archetype</label>
-                    <div
-                        class="relative"
-                        x-data="uiSelect({ value: @js((string) $currentArchetype), options: @js($archetypeOptions), placeholder: 'Select Archetype' })"
-                        x-on:click.outside="open = false"
-                        x-on:keydown.escape="open = false"
-                    >
-                        <input type="hidden" name="archetype_id" :value="value">
-                        <button
-                            type="button"
-                            x-on:click="open = !open"
-                            class="{{ $inputClass }} flex cursor-pointer items-center justify-between gap-3 text-left"
-                            :class="open ? 'border-red-500 ring-1 ring-red-500' : ''"
-                        >
-                            <span x-text="label" :class="value ? '' : 'text-zinc-500'"></span>
-                            <svg class="h-4 w-4 shrink-0 text-zinc-500 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                            </svg>
-                        </button>
-                        <div x-show="open" x-cloak class="absolute z-30 mt-2 max-h-60 w-full overflow-y-auto rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 shadow-lg">
-                            <template x-for="option in options" :key="option.value">
-                                <button
-                                    type="button"
-                                    x-on:click="choose(option.value)"
-                                    class="block w-full rounded px-3 py-2 text-left text-sm font-bold transition-colors"
-                                    :class="option.value === value ? 'bg-red-600 text-white' : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'"
-                                    x-text="option.label"
-                                ></button>
-                            </template>
-                        </div>
-                    </div>
+                    <x-ui-select name="archetype_id" :options="$archetypeOptions" :value="$currentArchetype" placeholder="Select Archetype" size="large" />
                 </div>
 
                 <div>
                     <label class="{{ $labelClass }}">Difficulty</label>
-                    <div
-                        class="relative"
-                        x-data="uiSelect({ value: @js((string) $currentDifficulty), options: @js($difficultyOptions), placeholder: 'Select Difficulty' })"
-                        x-on:click.outside="open = false"
-                        x-on:keydown.escape="open = false"
-                    >
-                        <input type="hidden" name="difficulty" :value="value">
-                        <button
-                            type="button"
-                            x-on:click="open = !open"
-                            class="{{ $inputClass }} flex cursor-pointer items-center justify-between gap-3 text-left"
-                            :class="open ? 'border-red-500 ring-1 ring-red-500' : ''"
-                        >
-                            <span x-text="label" :class="value ? '' : 'text-zinc-500'"></span>
-                            <svg class="h-4 w-4 shrink-0 text-zinc-500 transition-transform" :class="open && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                            </svg>
-                        </button>
-                        <div x-show="open" x-cloak class="absolute z-30 mt-2 w-full overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1 shadow-lg">
-                            <template x-for="option in options" :key="option.value">
-                                <button
-                                    type="button"
-                                    x-on:click="choose(option.value)"
-                                    class="block w-full rounded px-3 py-2 text-left text-sm font-bold transition-colors"
-                                    :class="option.value === value ? 'bg-red-600 text-white' : 'text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'"
-                                    x-text="option.label"
-                                ></button>
-                            </template>
-                        </div>
-                    </div>
+                    <x-ui-select name="difficulty" :options="$difficultyOptions" :value="$currentDifficulty" placeholder="Select Difficulty" size="large" />
                 </div>
 
                 <div class="md:col-span-3">
@@ -420,14 +362,16 @@
                                         </p>
                                     </div>
 
-                                    <select
-                                        x-on:change="changeRole(entry, $event.target.value)"
-                                        class="rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-xs font-bold text-zinc-800 dark:text-zinc-200 outline-none focus:border-red-500"
-                                    >
-                                        <option value="main" :selected="entry.card_role === 'main'">Main</option>
-                                        <option value="extra" :selected="entry.card_role === 'extra'">Extra</option>
-                                        <option value="side" :selected="entry.card_role === 'side'">Side</option>
-                                    </select>
+                                    <x-ui-select
+                                        size="compact"
+                                        :options="[
+                                            ['value' => 'main', 'label' => 'Main'],
+                                            ['value' => 'extra', 'label' => 'Extra'],
+                                            ['value' => 'side', 'label' => 'Side'],
+                                        ]"
+                                        alpine-value="entry.card_role"
+                                        x-on:select-change="changeRole(entry, $event.detail)"
+                                    />
 
                                     <div class="flex items-center gap-1">
                                         <button type="button" x-on:click="decrement(entry)" class="w-7 h-7 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-black text-zinc-900 dark:text-white hover:border-red-500 hover:text-red-600 transition-colors">
