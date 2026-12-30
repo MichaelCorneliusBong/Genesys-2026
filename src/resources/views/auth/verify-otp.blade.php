@@ -18,7 +18,7 @@
         <form method="POST" action="{{ route('verify.otp.post') }}">
             @csrf
 
-            <input type="text" name="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" 
+            <input type="text" name="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000"
                    class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 text-center text-3xl font-black tracking-[10px] text-zinc-900 dark:text-white focus:border-red-500 outline-none">
 
             <button class="mt-6 w-full rounded-md bg-red-600 py-3 font-bold text-white hover:bg-red-500 transition shadow-lg shadow-red-900/15 dark:shadow-red-950/30">

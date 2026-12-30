@@ -10,10 +10,8 @@
         <tr>
             <td align="center">
 
-                <!-- Main Container -->
                 <table width="600" cellpadding="0" cellspacing="0" style="background-color: #18181b; border: 1px solid #27272a; border-top: 4px solid #dc2626; border-radius: 6px; overflow: hidden; text-align: left;">
-                    
-                    <!-- Header -->
+
                     <tr>
                         <td style="padding: 35px 40px 10px 40px;">
                             <p style="margin: 0 0 5px 0; color: #ef4444; font-size: 10px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">
@@ -25,22 +23,20 @@
                         </td>
                     </tr>
 
-                    <!-- Body -->
                     <tr>
                         <td style="padding: 20px 40px 30px 40px;">
-                            
+
                             <hr style="border: 0; border-top: 1px solid #27272a; margin: 0 0 25px 0;">
 
                             <h2 style="margin: 0 0 15px 0; color: #ffffff; font-size: 18px; font-weight: bold;">
                                 Hello,
                             </h2>
-                            
+
                             <p style="margin: 0 0 20px 0; color: #a1a1aa; font-size: 14px; line-height: 24px;">
-                                Your verification code for <strong style="color: #ffffff;">GenesysMeta</strong> is shown below. 
+                                Your verification code for <strong style="color: #ffffff;">GenesysMeta</strong> is shown below.
                                 Use this One-Time Password (OTP) to continue with your account verification.
                             </p>
 
-                            <!-- OTP Terminal Box -->
                             <div style="margin: 35px 0; text-align: center; background-color: #09090b; border: 1px solid #27272a; border-radius: 4px; padding: 25px;">
                                 <p style="margin: 0 0 15px 0; color: #71717a; font-size: 10px; font-weight: bold; letter-spacing: 2px; text-transform: uppercase;">
                                     Authentication Code
@@ -51,7 +47,7 @@
                             </div>
 
                             <p style="margin: 0 0 10px 0; color: #a1a1aa; font-size: 13px; line-height: 22px;">
-                                This verification code is valid for <strong style="color: #ffffff;">5 minutes</strong>. 
+                                This verification code is valid for <strong style="color: #ffffff;">5 minutes</strong>.
                                 For your security, never share this code with anyone.
                             </p>
 
@@ -62,7 +58,6 @@
                         </td>
                     </tr>
 
-                    <!-- Footer -->
                     <tr>
                         <td style="border-top: 1px solid #27272a; padding: 25px 40px; text-align: center; background-color: #18181b;">
                             <p style="margin: 0; color: #71717a; font-size: 12px; font-weight: bold;">

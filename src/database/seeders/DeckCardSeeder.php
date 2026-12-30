@@ -10,6 +10,6 @@ class DeckCardSeeder extends Seeder
 {
     public function run(): void
     {
-    
+
     }
 }

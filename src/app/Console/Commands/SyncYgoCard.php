@@ -29,7 +29,6 @@ class SyncYgoCard extends Command
             )
             ->first();
 
-
         if (
             $existingCard
             && ! $this->option('force')
@@ -48,7 +47,6 @@ class SyncYgoCard extends Command
                 "{$name} image missing. Repairing..."
             );
         }
-
 
         $data = $service->searchCard($name);
 

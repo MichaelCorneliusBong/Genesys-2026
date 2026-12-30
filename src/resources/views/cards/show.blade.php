@@ -5,7 +5,6 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
-    {{-- Back Navigation --}}
     <a href="{{ route('cards.search') }}" class="group inline-flex items-center gap-2 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition-colors mb-8 uppercase tracking-widest">
         <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18"/>
@@ -15,10 +14,9 @@
 
     <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
-        {{-- Left Column: Card Image (With Tactical HUD Borders) --}}
         <div>
             <div class="relative rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-4 shadow-xl flex justify-center">
-                {{-- HUD Corner Accents --}}
+
                 <div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-red-500/50 rounded-tl-sm"></div>
                 <div class="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-red-500/50 rounded-tr-sm"></div>
                 <div class="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-red-500/50 rounded-bl-sm"></div>
@@ -28,13 +26,10 @@
             </div>
         </div>
 
-        {{-- Right Column: Card Information --}}
         <div class="lg:col-span-2 flex flex-col gap-6">
 
-            {{-- Main Info Panel --}}
             <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 sm:p-8 shadow-md relative overflow-hidden">
-                
-                {{-- Background Watermark Accent --}}
+
                 <div class="absolute -right-10 -top-10 text-zinc-800/20 pointer-events-none">
                     <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
@@ -42,7 +37,7 @@
                 </div>
 
                 <div class="relative z-10">
-                    {{-- GP Badge --}}
+
                     <div class="mb-4 flex">
                         <span class="inline-flex items-center gap-1.5 rounded-sm bg-red-600 border border-red-500 px-3 py-1 text-[10px] font-black text-white uppercase tracking-widest shadow-[0_0_10px_rgba(220,38,38,0.3)]">
                             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -54,7 +49,6 @@
                         {{ $card->name }}
                     </h1>
 
-                    {{-- Card Stats Terminal Grid --}}
                     <div class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-3">
 
                         @if($card->attribute)
@@ -122,10 +116,9 @@
                 </div>
             </div>
 
-            {{-- Effect Panel --}}
             @if($card->description)
             <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 sm:p-8 shadow-md">
-                
+
                 <div class="flex items-center gap-3 mb-6 border-l-4 border-red-600 pl-3">
                     <svg class="w-5 h-5 text-red-600 dark:text-red-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                     <h2 class="text-sm font-black text-zinc-900 dark:text-white uppercase tracking-widest">
@@ -134,9 +127,9 @@
                 </div>
 
                 <div class="relative rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 overflow-hidden">
-                    {{-- Subtle top gradient to look like a screen --}}
+
                     <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-600/20 to-transparent"></div>
-                    
+
                     <div class="p-5 sm:p-6">
                         <p class="leading-relaxed text-zinc-700 dark:text-zinc-300 text-sm font-medium text-left">
                         {!! nl2br(e($card->formatted_description)) !!}
@@ -147,7 +140,6 @@
             </div>
             @endif
 
-            {{-- Used in Decks --}}
             <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 sm:p-8 shadow-md">
 
                 <div class="flex items-center justify-between gap-3 mb-6 border-l-4 border-red-600 pl-3">
@@ -195,7 +187,6 @@
                 @endif
 
             </div>
-
 
         </div>
 

@@ -31,9 +31,6 @@ class AppRelease extends Model
         'released_at' => 'date',
     ];
 
-    /**
-     * Every platform keeps one "latest" release.
-     */
     protected static function booted(): void
     {
         static::saving(function (self $release) {
@@ -97,10 +94,6 @@ class AppRelease extends Model
             && Storage::disk('public')->exists($this->file_path);
     }
 
-    /**
-     * An external link (for example a GitHub Release asset) wins over
-     * an uploaded file. This keeps big APKs off the site server.
-     */
     public function getDownloadUrlAttribute(): ?string
     {
         if (filled($this->external_url)) {

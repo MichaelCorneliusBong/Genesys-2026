@@ -6,5 +6,5 @@ use Illuminate\Http\Request;
 
 class TierListItemController extends Controller
 {
-    //
+
 }

@@ -2,7 +2,6 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
         <div class="flex items-center justify-between h-16">
 
-            {{-- Logo --}}
             <a href="{{ route('home') }}" class="flex items-center gap-3 group">
                 <div class="w-5 h-5 text-red-600 flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -16,7 +15,6 @@
                 </div>
             </a>
 
-            {{-- Desktop Navigation Links --}}
             <div class="hidden lg:flex items-center h-full gap-1">
                 @php
                     $menus = [
@@ -38,19 +36,17 @@
                 @endforeach
             </div>
 
-            {{-- Right Side Action Control & Mobile Toggle --}}
             <div class="flex items-center gap-2">
 
-                {{-- Light / Dark Mode Toggle --}}
                 <button type="button"
                         @click="$store.theme.toggle()"
                         aria-label="Toggle light / dark mode"
                         class="rounded border border-zinc-300 bg-zinc-100 p-2 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 transition dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 dark:hover:text-white">
-                    {{-- Moon: shown in light mode --}}
+
                     <svg class="w-5 h-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
                     </svg>
-                    {{-- Sun: shown in dark mode --}}
+
                     <svg class="hidden w-5 h-5 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="4.5"/>
                         <path stroke-linecap="round" d="M12 2.25v2.25M12 19.5v2.25M4.22 4.22l1.59 1.59M18.19 18.19l1.59 1.59M2.25 12h2.25M19.5 12h2.25M4.22 19.78l1.59-1.59M18.19 5.81l1.59-1.59"/>
@@ -98,7 +94,6 @@
                     @endauth
                 </div>
 
-                {{-- Mobile Menu Hamburger Button --}}
                 <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white focus:outline-none transition">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -109,7 +104,6 @@
         </div>
     </div>
 
-    {{-- Mobile Menu Dropdown --}}
     <div x-show="mobileMenuOpen" class="lg:hidden border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 shadow-2xl absolute w-full" style="display: none;">
         <div class="px-4 py-4 space-y-1">
             @foreach($menus as $menu)

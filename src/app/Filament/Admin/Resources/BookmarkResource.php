@@ -25,7 +25,7 @@ class BookmarkResource extends Resource
     {
         return $form
             ->schema([
-                //
+
             ]);
     }
 
@@ -33,10 +33,10 @@ class BookmarkResource extends Resource
     {
         return $table
             ->columns([
-                //
+
             ])
             ->filters([
-                //
+
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -51,7 +51,7 @@ class BookmarkResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+
         ];
     }
 

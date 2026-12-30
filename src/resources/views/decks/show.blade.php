@@ -15,7 +15,6 @@ $isBookmarkable = $deck->isPubliclyVisible();
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
-    {{-- Back Navigation --}}
     <a href="{{ route('decks.list', $deck->archetype->slug) }}" class="inline-flex items-center gap-2 text-sm font-bold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors mb-8 uppercase tracking-widest">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16l-4-4m0 0l4-4m-4 4h18"/></svg>
         Back to {{ $deck->archetype->name }}
@@ -35,12 +34,10 @@ $isBookmarkable = $deck->isPubliclyVisible();
         </div>
     @endif
 
-    {{-- Header Dashboard Panel --}}
     <div class="rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 sm:p-8 shadow-md">
-        
+
         <div class="flex flex-col xl:flex-row justify-between gap-6 items-start xl:items-center">
-            
-            {{-- Title Area --}}
+
             <div>
                 <div class="inline-flex items-center gap-2 mb-3">
                     <span class="rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs font-bold text-zinc-700 dark:text-zinc-300 uppercase tracking-widest">
@@ -59,14 +56,13 @@ $isBookmarkable = $deck->isPubliclyVisible();
                 </div>
             </div>
 
-            {{-- Action Area --}}
             <div>
                 <div class="flex flex-wrap items-center gap-3">
                     @auth
                     @if($isBookmarkable)
                     <form method="POST" action="{{ route('bookmark.store', $deck) }}">
                         @csrf
-                        <button class="flex items-center gap-2 rounded border px-5 py-2.5 text-sm font-bold transition-all shadow-sm 
+                        <button class="flex items-center gap-2 rounded border px-5 py-2.5 text-sm font-bold transition-all shadow-sm
                             {{ $isBookmarked
                                 ? 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-red-600 dark:text-red-400 hover:bg-zinc-200 dark:hover:bg-zinc-700'
                                 : 'bg-red-600 border-red-500 text-white hover:bg-red-500'
@@ -141,36 +137,35 @@ $isBookmarkable = $deck->isPubliclyVisible();
 
         </div>
 
-        {{-- Metrics Grid --}}
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mt-8">
-            
+
             <div class="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4">
                 <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Tournament</p>
                 <p class="font-bold text-zinc-900 dark:text-white text-sm truncate">{{ $deck->tournament_name ?: '-' }}</p>
             </div>
-            
+
             <div class="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4">
                 <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Placement</p>
                 <p class="font-bold text-zinc-900 dark:text-white text-sm">{{ $deck->placement ?: '-' }}</p>
             </div>
-            
+
             <div class="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4">
                 <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Difficulty</p>
                 <span class="inline-flex rounded bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-xs font-bold text-zinc-700 dark:text-zinc-300 mt-0.5">
                     {{ ucfirst($deck->difficulty) }}
                 </span>
             </div>
-            
+
             <div class="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4">
                 <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Event Date</p>
                 <p class="font-bold text-zinc-900 dark:text-white text-sm">{{ $deck->event_date ?: '-' }}</p>
             </div>
-            
+
             <div class="rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-4">
                 <p class="text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-1">Main Deck</p>
                 <p class="text-xl font-black text-zinc-900 dark:text-white">{{ $mainDeck->sum('pivot.quantity') }} <span class="text-xs font-bold text-zinc-500 dark:text-zinc-600">CARDS</span></p>
             </div>
-            
+
             <div class="rounded border border-red-200 dark:border-red-900/30 bg-red-50 dark:bg-red-950/20 p-4">
                 <p class="text-[10px] font-black text-red-600/70 dark:text-red-500/70 uppercase tracking-widest mb-1">Total GP</p>
                 <p class="text-xl font-black text-red-600 dark:text-red-400">{{ $deck->total_genesys_points }} <span class="text-xs font-bold text-red-600/60 dark:text-red-500/50">PTS</span></p>
@@ -179,7 +174,6 @@ $isBookmarkable = $deck->isPubliclyVisible();
         </div>
     </div>
 
-    {{-- MAIN DECK SECTION --}}
     <div class="mt-12">
         <div class="flex items-center gap-3 mb-6 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <h2 class="text-2xl font-black text-zinc-900 dark:text-white uppercase tracking-tight">Main Deck</h2>
@@ -191,7 +185,7 @@ $isBookmarkable = $deck->isPubliclyVisible();
                 @for($i = 0; $i < $card->pivot->quantity; $i++)
                     <div class="group relative">
                         <div class="absolute right-1 top-1 z-20 flex flex-col items-end gap-1">
-                            <!-- Genesys Points Badge -->
+
                             <span class="rounded-sm bg-red-600/95 border border-red-700 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-md backdrop-blur-sm">
                                 {{ $card->genesys_points }} GP
                             </span>
@@ -205,7 +199,6 @@ $isBookmarkable = $deck->isPubliclyVisible();
         </div>
     </div>
 
-    {{-- EXTRA DECK SECTION --}}
     @if($extraDeck->count())
     <div class="mt-12">
         <div class="flex items-center gap-3 mb-6 border-b border-zinc-200 dark:border-zinc-800 pb-3">
@@ -232,7 +225,6 @@ $isBookmarkable = $deck->isPubliclyVisible();
     </div>
     @endif
 
-    {{-- SIDE DECK SECTION --}}
     @if($sideDeck->count())
     <div class="mt-12">
         <div class="flex items-center gap-3 mb-6 border-b border-zinc-200 dark:border-zinc-800 pb-3">

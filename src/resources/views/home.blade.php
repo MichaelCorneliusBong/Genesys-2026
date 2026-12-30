@@ -2,12 +2,10 @@
 
 @section('content')
 
-{{-- Wrapping the entire page in bg-zinc-50 dark:bg-zinc-950 to prevent the layout background from peeking through gaps --}}
 <div class="bg-zinc-50 dark:bg-zinc-950 min-h-screen pb-24">
 
     <section class="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-900">
 
-        {{-- Authentic Database Grid Background --}}
         <div class="absolute inset-0 bg-[linear-gradient(to_right,#a1a1aa_1px,transparent_1px),linear-gradient(to_bottom,#a1a1aa_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#27272a_1px,transparent_1px),linear-gradient(to_bottom,#27272a_1px,transparent_1px)] bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_40%,transparent_100%)] opacity-40 dark:opacity-30"></div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6">
@@ -16,7 +14,6 @@
 
                 <div class="max-w-3xl">
 
-                    {{-- Sharp, Tactical Pill --}}
                     <div class="inline-flex items-center border border-red-500/30 bg-red-50 dark:bg-red-950/30 px-3 py-1 mb-6">
                         <span class="text-xs font-black text-red-600 dark:text-red-500 uppercase tracking-widest">
                             Yu-Gi-Oh! Genesys Database
@@ -28,7 +25,6 @@
                         <span class="text-red-600 dark:text-red-500">Genesys Format</span>
                     </h1>
 
-                    {{-- Applied text-justify here --}}
                     <p class="mt-6 text-lg md:text-xl text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl font-medium text-justify">
                         Explore competitive deck lists, discover detailed strategy guides,
                         browse community articles, analyze tier lists, search thousands of cards,
@@ -63,19 +59,16 @@
 
     </section>
 
-    {{-- CORE FEATURES SECTION --}}
-
     <section class="pt-20">
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            
+
             <div class="mb-10">
                 <h2 class="text-2xl font-black text-zinc-900 dark:text-white tracking-tight uppercase border-l-4 border-red-600 pl-4">Platform Features</h2>
             </div>
 
             <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
 
-                {{-- Feature 1: Deck Database --}}
                 <a href="{{ route('decks.index') }}" class="group block rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-200">
                     <div class="w-12 h-12 rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mb-5 group-hover:border-red-500/50 group-hover:text-red-600 dark:group-hover:text-red-400 text-zinc-700 dark:text-zinc-300 transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -90,7 +83,6 @@
                     </p>
                 </a>
 
-                {{-- Feature 2: Guides --}}
                 <a href="{{ route('guides.index') }}" class="group block rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-200">
                     <div class="w-12 h-12 rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mb-5 group-hover:border-red-500/50 group-hover:text-red-600 dark:group-hover:text-red-400 text-zinc-700 dark:text-zinc-300 transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -105,7 +97,6 @@
                     </p>
                 </a>
 
-                {{-- Feature 3: Card Search --}}
                 <a href="{{ route('cards.search') }}" class="group block rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-200">
                     <div class="w-12 h-12 rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mb-5 group-hover:border-red-500/50 group-hover:text-red-600 dark:group-hover:text-red-400 text-zinc-700 dark:text-zinc-300 transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -120,7 +111,6 @@
                     </p>
                 </a>
 
-                {{-- Feature 4: Quiz --}}
                 <a href="{{ route('quiz.index') }}" class="group block rounded-md border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 p-6 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-all duration-200">
                     <div class="w-12 h-12 rounded bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mb-5 group-hover:border-red-500/50 group-hover:text-red-600 dark:group-hover:text-red-400 text-zinc-700 dark:text-zinc-300 transition-colors">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

@@ -9,22 +9,11 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
-    @php
-        $themePreference = auth()->check()
-            ? (auth()->user()->theme_preference ?? 'system')
-            : null;
-    @endphp
-
-    {{-- Apply the saved theme before first paint to avoid a flash of the wrong mode --}}
     <script>
         (function () {
-            var authenticated = @json(auth()->check());
-            var serverPreference = @json($themePreference);
             var storedMode = localStorage.getItem('themeMode');
             var legacyTheme = localStorage.getItem('theme');
-            var mode = authenticated
-                ? (serverPreference || storedMode || 'system')
-                : (storedMode || legacyTheme || 'system');
+            var mode = storedMode || legacyTheme || 'system';
 
             if (['system', 'light', 'dark'].indexOf(mode) === -1) {
                 mode = 'system';
@@ -36,7 +25,6 @@
             document.documentElement.classList.toggle('dark', dark);
             document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
             document.documentElement.dataset.themePreference = mode;
-            document.documentElement.dataset.authenticated = authenticated ? '1' : '0';
         })();
     </script>
 
@@ -45,10 +33,8 @@
 
 <body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-white antialiased">
 
-    {{-- Navbar --}}
     @include('partials.navbar')
 
-    {{-- Flash Message: Success --}}
     @if(session('success'))
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
             <div class="flex items-center gap-3 rounded-md border border-green-300 dark:border-green-700/50 bg-green-50 dark:bg-green-950/30 px-4 py-3 text-green-700 dark:text-green-400 shadow-md">
@@ -60,7 +46,6 @@
         </div>
     @endif
 
-    {{-- Flash Message: Errors --}}
     @if($errors->any())
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
             <div class="rounded-md border border-red-300 dark:border-red-700/50 bg-red-50 dark:bg-red-950/30 px-4 py-4 shadow-md">
@@ -79,12 +64,10 @@
         </div>
     @endif
 
-    {{-- Main Content --}}
     <main class="min-h-screen">
         @yield('content')
     </main>
 
-    {{-- Footer --}}
     @include('partials.footer')
 
 </body>

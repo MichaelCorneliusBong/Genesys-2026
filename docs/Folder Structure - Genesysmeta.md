@@ -433,5 +433,6 @@ Genesys-2026/
 - **Admin Panel** is served at `/admin` and uses 15 Filament resources plus 5 dashboard widgets.
 - **Public views** are in `src/resources/views/`, except Filament panel overrides in `src/resources/views/vendor/filament-panels/`.
 - **Card images** are stored in `src/storage/app/public/cards/` and converted to WebP.
+- **Light/dark mode** follows the system theme by default; a manual choice from the navbar is saved in browser storage, not in the profile.
 - **GraphQL API** lives in `api/` as a separate FastAPI service.
 - **Environment files** (`.env`) and build/dependency folders are not committed to Git.

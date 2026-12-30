@@ -280,9 +280,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 
-    Route::post('/profile/theme', [ProfileController::class, 'updateTheme'])
-        ->name('profile.theme');
-
 });
 
 Route::middleware('auth')->group(function () {

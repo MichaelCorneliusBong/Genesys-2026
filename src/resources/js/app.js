@@ -23,20 +23,6 @@ Alpine.store('theme', {
 
         localStorage.setItem('themeMode', this.mode);
         localStorage.setItem('theme', this.dark ? 'dark' : 'light');
-
-        if (document.documentElement.dataset.authenticated === '1') {
-            const token = document.querySelector('meta[name="csrf-token"]')?.content;
-
-            fetch('/profile/theme', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': token,
-                },
-                body: JSON.stringify({ theme: this.mode }),
-            }).catch(() => {});
-        }
     },
 
     toggle() {

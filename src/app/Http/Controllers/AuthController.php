@@ -14,11 +14,6 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | LOGIN
-    |--------------------------------------------------------------------------
-    */
 
     public function showLogin()
     {
@@ -94,12 +89,6 @@ class AuthController extends Controller
         return redirect()->route('verify.otp');
     }
 
-     /*
-    |--------------------------------------------------------------------------
-    | REGISTER
-    |--------------------------------------------------------------------------
-    */
-
     public function showRegister(Request $request)
     {
         $a = rand(1,9);
@@ -169,12 +158,6 @@ class AuthController extends Controller
         return redirect()
             ->route('verify.otp');
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | LOGOUT
-    |--------------------------------------------------------------------------
-    */
 
     public function logout(Request $request)
     {
@@ -291,12 +274,6 @@ class AuthController extends Controller
 
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | REGISTER OTP
-        |--------------------------------------------------------------------------
-        */
-
         if (session('otp_type') === 'register') {
 
             $registerOtp = session('register_otp');
@@ -389,12 +366,6 @@ class AuthController extends Controller
             return redirect('/')
                 ->with('success', 'Welcome to GenesysMeta !');
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOGIN OTP
-        |--------------------------------------------------------------------------
-        */
 
         $user = User::find(session('otp_user'));
 

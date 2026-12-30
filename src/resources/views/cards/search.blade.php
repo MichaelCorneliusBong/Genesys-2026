@@ -29,7 +29,6 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
-    {{-- Header --}}
     <div class="mb-10 border-l-4 border-red-600 pl-4">
         <span class="text-xs font-black text-red-600 dark:text-red-500 uppercase tracking-widest block mb-2">
             Card Database
@@ -42,7 +41,6 @@
         </p>
     </div>
 
-    {{-- Search & Filters --}}
     <form method="GET" action="{{ route('cards.search') }}" class="mb-8 space-y-3">
 
         <div class="relative max-w-2xl">
@@ -100,7 +98,6 @@
 
     </form>
 
-    {{-- Results Info --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6 text-xs uppercase tracking-widest font-bold">
         <p class="text-zinc-600 dark:text-zinc-400">
             Showing <span class="text-zinc-900 dark:text-white">{{ $cards->total() }}</span> results
@@ -112,7 +109,6 @@
         @endif
     </div>
 
-    {{-- Card Grid (Tight Layout) --}}
     @if($cards->isEmpty())
 
         <div class="rounded-md border border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/40 p-12 text-center">
@@ -128,14 +124,12 @@
             @foreach($cards as $card)
                 <div class="group relative">
 
-                    {{-- Only GP Badge on Border --}}
                     <div class="absolute right-1 top-1 z-20">
                         <span class="rounded-sm bg-red-600/90 border border-red-700 px-1.5 py-0.5 text-[10px] font-black text-white shadow-md backdrop-blur-sm">
                             {{ $card->genesys_points }} GP
                         </span>
                     </div>
 
-                    {{-- Card Image --}}
                     <a href="{{ route('cards.show', $card) }}">
 
                     <img
@@ -151,7 +145,6 @@
 
     @endif
 
-    {{-- Pagination --}}
     <div class="mt-12">
         {{ $cards->withQueryString()->links() }}
     </div>

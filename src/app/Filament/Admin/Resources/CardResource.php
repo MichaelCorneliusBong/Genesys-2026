@@ -31,7 +31,7 @@ class CardResource extends Resource
     {
         return $form
             ->schema([
-                //
+
             ]);
     }
 
@@ -67,7 +67,7 @@ class CardResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+
         ];
     }
 

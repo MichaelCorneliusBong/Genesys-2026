@@ -130,7 +130,7 @@ class DeckResource extends Resource
                 ->sortable(),
         ])
         ->filters([
-            //
+
         ])
         ->actions([
             Tables\Actions\Action::make('viewOnWebsite')

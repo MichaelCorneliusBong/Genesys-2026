@@ -23,7 +23,7 @@ class Archetype extends Model
     {
         return $this->hasMany(Guide::class);
     }
-    
+
     public function tierListItems(): HasMany
     {
         return $this->hasMany(

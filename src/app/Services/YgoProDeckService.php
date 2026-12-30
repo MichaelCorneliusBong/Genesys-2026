@@ -88,5 +88,5 @@ class YgoProDeckService
         );
 
         return $path;
-    }   
+    }
 }

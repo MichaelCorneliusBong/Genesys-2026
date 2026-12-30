@@ -29,7 +29,7 @@ class Deck extends Model
         'approval_status',
         'submitted_at',
         'reviewed_at',
-        
+
         'author',
         'source',
         'tournament_name',

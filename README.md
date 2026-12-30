@@ -30,6 +30,7 @@ Tournament decks · Card points · Guides · Tier lists · Points quiz
 | | Feature | Route |
 |:-:|---|---|
 | 🏠 | Home page | `/` |
+| 🌓 | Automatic light/dark mode | Follows the system theme by default; manual toggle saved in the browser |
 | 🗂️ | Archetypes: Blue-Eyes, Radiant Typhoon, Voiceless Voice, Mimighoul, Dark Magician, Elemental HERO, Red-Eyes, Stardust | `/decks` |
 | 🃏 | Tournament decks per archetype, with full card lists | `/decks/{archetype}` · `/deck/{slug}` |
 | 📘 | Strategy guides | `/guides` · `/guides/{slug}` |

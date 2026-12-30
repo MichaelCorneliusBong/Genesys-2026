@@ -8,9 +8,7 @@ use Illuminate\View\View;
 
 class DownloadController extends Controller
 {
-    /**
-     * Show every active Android build, newest first.
-     */
+
     public function index(): View
     {
         $releases = AppRelease::query()
@@ -35,10 +33,6 @@ class DownloadController extends Controller
         ]);
     }
 
-    /**
-     * Count one download. The APK is served by Nginx from the public
-     * disk, so this call stays small.
-     */
     public function track(AppRelease $release): JsonResponse
     {
         abort_unless(

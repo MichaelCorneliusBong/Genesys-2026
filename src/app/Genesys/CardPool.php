@@ -4,17 +4,11 @@ namespace App\Genesys;
 
 class CardPool
 {
-    /**
-     * Card names synced from the YGOPRODeck API by `genesys:sync-card-pool`.
-     *
-     * Ordered by card type: Monsters (Normal, Ritual, Effect, Fusion,
-     * Synchro, Xyz, Pendulum, Link), then Spells, then Traps.
-     */
+
     public static function cards(): array
     {
         return [
 
-            // Normal Monsters
             'Blue-Eyes White Dragon',
             'Celtic Guardian',
             'Curse of Dragon',
@@ -48,7 +42,6 @@ class CardPool
             'Dragon Zombie',
             'Neo the Magic Swordsman',
 
-            // Ritual Monsters
             'Black Luster Soldier',
             'Paladin of White Dragon',
             'Magician of Black Chaos',
@@ -57,7 +50,6 @@ class CardPool
             'Herald of Perfection',
             'Sauravis, the Ancient and Ascended',
 
-            // Effect Monsters
             'Ash Blossom & Joyous Spring',
             'Blue-Eyes Alternative White Dragon',
             'Blue-Eyes Jet Dragon',
@@ -127,7 +119,6 @@ class CardPool
             'Carboneddon',
             'Keeper of the Shrine',
 
-            // Fusion Monsters
             'Blue-Eyes Tyrant Dragon',
             'Elemental HERO Flame Wingman',
             'Starving Venom Fusion Dragon',
@@ -140,7 +131,6 @@ class CardPool
             'Elemental HERO Tempest',
             'Elemental HERO Wild Wingman',
 
-            // Synchro Monsters
             'Ancient Fairy Dragon',
             'Azure-Eyes Silver Dragon',
             'Black Rose Dragon',
@@ -160,7 +150,6 @@ class CardPool
             'Shooting Star Dragon',
             'Shooting Quasar Dragon',
 
-            // Xyz Monsters
             'Dark Rebellion Xyz Dragon',
             'Number 17: Leviathan Dragon',
             'Number 39: Utopia',
@@ -175,14 +164,12 @@ class CardPool
             'Mecha Phantom Beast Dracossack',
             'Number 61: Volcasaurus',
 
-            // Pendulum Monsters
             'Odd-Eyes Pendulum Dragon',
             'Qliphort Scout',
             'Qliphort Monolith',
             'Performapal Skullcrobat Joker',
             'Astrograph Sorcerer',
 
-            // Link Monsters
             'Accesscode Talker',
             'Borreload Dragon',
             'Decode Talker',
@@ -195,7 +182,6 @@ class CardPool
             'Saryuja Skull Dread',
             'Apollousa, Bow of the Goddess',
 
-            // Spells
             'Bingo Machine, Go!!!',
             'Called by the Grave',
             'Crossout Designator',
@@ -218,7 +204,6 @@ class CardPool
             'Return of the Dragon Lords',
             "Silver's Cry",
 
-            // Traps
             'Infinite Impermanence',
             'Mirror Force',
             'Solemn Judgment',

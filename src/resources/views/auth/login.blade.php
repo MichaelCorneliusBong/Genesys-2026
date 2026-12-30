@@ -43,7 +43,7 @@
         </form>
 
         <p class="mt-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
-            Don't have an account ? 
+            Don't have an account ?
             <a href="{{ route('register') }}" class="text-red-600 dark:text-red-500 font-bold hover:underline">Register</a>
         </p>
 
