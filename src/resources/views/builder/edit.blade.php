@@ -394,7 +394,7 @@
 
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <p class="text-xs font-bold text-zinc-500">
-                        Max 3 copies per card across all sections. Total GP includes Main, Extra, and Side Deck.
+                        Max 3 copies per card across all sections. Total GP includes Main and Extra Deck only.
                     </p>
                     <button
                         type="submit"

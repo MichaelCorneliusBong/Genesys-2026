@@ -162,10 +162,12 @@ Alpine.data('deckBuilder', (config = {}) => ({
     },
 
     get totalGp() {
-        return this.entries.reduce(
-            (sum, entry) => sum + Number(entry.genesys_points) * Number(entry.quantity),
-            0
-        );
+        return this.entries
+            .filter((entry) => ['main', 'extra'].includes(entry.card_role))
+            .reduce(
+                (sum, entry) => sum + Number(entry.genesys_points) * Number(entry.quantity),
+                0
+            );
     },
 
     entriesFor(role) {

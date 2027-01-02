@@ -136,7 +136,7 @@ class Deck extends Model
             ->filter(function ($card) {
                 return in_array(
                     $card->pivot->card_role,
-                    ['main', 'extra', 'side']
+                    ['main', 'extra']
                 );
             })
             ->sum(function ($card) {

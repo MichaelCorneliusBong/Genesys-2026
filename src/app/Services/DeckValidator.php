@@ -40,7 +40,9 @@ class DeckValidator
 
             $counts[$role] += $quantity;
             $copies[$card->id] = ($copies[$card->id] ?? 0) + $quantity;
-            $totalPoints += ((int) $card->genesys_points) * $quantity;
+            if (in_array($role, ['main', 'extra'], true)) {
+                $totalPoints += ((int) $card->genesys_points) * $quantity;
+            }
         }
 
         $errors = [];
