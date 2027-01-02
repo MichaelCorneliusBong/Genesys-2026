@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Genesys\CardPool;
 use App\Models\Archetype;
 use App\Models\Card;
 use App\Models\Deck;
@@ -161,6 +162,11 @@ class DeckBuilderController extends Controller
 
     public function cards(Request $request): JsonResponse
     {
+        $poolNames = array_map(
+            fn (string $name) => mb_strtolower($name),
+            CardPool::cards()
+        );
+
         $query = Card::query()
             ->select([
                 'id',
@@ -170,7 +176,11 @@ class DeckBuilderController extends Controller
                 'attribute',
                 'genesys_points',
                 'local_image',
-            ]);
+            ])
+            ->whereRaw(
+                'LOWER(name) IN (' . implode(',', array_fill(0, count($poolNames), '?')) . ')',
+                $poolNames
+            );
 
         if ($request->filled('q')) {
             $query->where('name', 'like', '%' . trim((string) $request->q) . '%');

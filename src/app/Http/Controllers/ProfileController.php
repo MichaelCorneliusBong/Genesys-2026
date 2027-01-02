@@ -35,10 +35,13 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $request->validate([
-            'name' => 'required|max:255',
-            'password' => 'nullable|min:8|confirmed',
-        ],[
+            'name' => ['required', 'max:255'],
+            'current_password' => ['nullable', 'required_with:password', 'current_password'],
+            'password' => ['nullable', 'min:8', 'confirmed'],
+        ], [
             'name.required' => 'Name is required to be fill.',
+            'current_password.required_with' => 'Current password is required to change the password.',
+            'current_password.current_password' => 'Current password is incorrect.',
             'password.min' => 'Password need to be at least 8 characters.',
             'password.confirmed' => "Confirmation password doesn't match.",
         ]);

@@ -85,7 +85,12 @@
                     </div>
                 </div>
 
-                <div class="grid md:grid-cols-2 gap-6">
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2">Current Password</label>
+                        <input type="password" name="current_password" autocomplete="current-password"
+                               class="w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-4 py-3 text-zinc-900 dark:text-white focus:border-red-500 outline-none transition">
+                    </div>
                     <div>
                         <label class="block text-[10px] font-black text-zinc-500 uppercase tracking-widest mb-2">New Password</label>
                         <input type="password" name="password"
