@@ -299,16 +299,34 @@ Route::get('/cards/search', function (Illuminate\Http\Request $request) {
 
     $typeOrder = [
         'Normal Monster',
+        'Normal Tuner Monster',
         'Ritual Monster',
+        'Ritual Effect Monster',
+        'Pendulum Effect Ritual Monster',
         'Effect Monster',
+        'Flip Effect Monster',
+        'Flip Tuner Effect Monster',
         'Tuner Monster',
-        'Fusion Monster',
-        'Synchro Monster',
-        'XYZ Monster',
+        'Gemini Monster',
+        'Spirit Monster',
+        'Toon Monster',
+        'Union Effect Monster',
+        'Pendulum Normal Monster',
         'Pendulum Effect Monster',
+        'Pendulum Flip Effect Monster',
+        'Pendulum Tuner Effect Monster',
+        'Fusion Monster',
+        'Pendulum Effect Fusion Monster',
+        'Synchro Monster',
+        'Synchro Tuner Monster',
+        'Synchro Pendulum Effect Monster',
+        'XYZ Monster',
+        'XYZ Pendulum Effect Monster',
         'Link Monster',
         'Spell Card',
         'Trap Card',
+        'Skill Card',
+        'Token',
     ];
 
     $query = Card::query();
@@ -385,8 +403,13 @@ Route::get('/cards/search', function (Illuminate\Http\Request $request) {
             break;
 
         default:
+            $placeholders = implode(',', array_fill(0, count($typeOrder), '?'));
+
             $query->orderByRaw(
-                'FIELD(type, ' . implode(',', array_fill(0, count($typeOrder), '?')) . ')',
+                'FIELD(type, ' . $placeholders . ') = 0',
+                $typeOrder
+            )->orderByRaw(
+                'FIELD(type, ' . $placeholders . ')',
                 $typeOrder
             )->orderBy('name');
     }
